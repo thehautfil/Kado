@@ -1,0 +1,24 @@
+Kado est une boîte cadeau qui a son avis sur tout. Il s’installe sur ton écran d’accueil, te dit qui fête bientôt son anniversaire, et s’agite de plus en plus à l’approche du jour J.
+
+Il dort quand rien n’est prévu, te juge quelques semaines avant, a des étoiles dans les yeux la dernière semaine, panique la veille et fait la fête le jour même. Si tu as oublié, Kado est triste. Il a aussi des costumes pour certaines saisons, et une couronne pour les dizaines.
+
+<b>Les widgets</b>
+
+* Trois tailles redimensionnables : petit, large et grand
+* Une flèche pour voir les anniversaires suivants
+* Le jour J, touche le widget pour ouvrir la fiche de la personne
+
+<b>Tes contacts, rien d’autre</b>
+
+* Kado lit les anniversaires déjà présents dans les contacts du téléphone, quel que soit leur compte
+* Ajoute un anniversaire depuis l’app : il est enregistré dans tes contacts, dans le compte de ton choix
+* Pour synchroniser avec ton propre serveur CardDAV, utilise une app comme DAVx⁵ : Kado retrouve les dates tout seul
+* Export : une sauvegarde complète des contacts qui ont un anniversaire, ou seulement les noms et les dates à partager avec tes proches
+
+<b>Privé</b>
+
+Kado ne demande pas l’accès à Internet et ne peut donc envoyer tes contacts nulle part. Pas de compte, pas de publicité, pas de pistage.
+
+Kado a besoin d’accéder à tes contacts pour lire les anniversaires et pour écrire ceux que tu ajoutes.
+
+Disponible en français et en anglais.

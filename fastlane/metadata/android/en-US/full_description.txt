@@ -1,0 +1,24 @@
+Kado is a gift box with opinions. It sits on your home screen, tells you whose birthday is next, and gets more and more agitated as the day approaches.
+
+Asleep when nothing is coming up, judgmental a few weeks before, starry-eyed in the last week, in full panic the day before, and partying on the day. If you missed it, Kado is sad. There are costumes for some seasons too, and a crown for round birthdays.
+
+<b>Widgets</b>
+
+* Three resizable sizes: small, wide and large
+* An arrow to look at the next birthdays
+* On the day, tap the widget to open the person’s contact card
+
+<b>Your contacts, nothing else</b>
+
+* Kado reads the birthdays already in your phone’s contacts, whichever account they belong to
+* Add a birthday from the app: it is saved to your contacts, in the account you choose
+* To sync with your own CardDAV server, use an app such as DAVx⁵: Kado picks up the dates by itself
+* Export: a full backup of the contacts who have a birthday, or just the names and dates to share with your family
+
+<b>Private</b>
+
+Kado does not ask for the Internet permission, so it cannot send your contacts anywhere. No account, no ads, no tracking.
+
+Kado needs access to your contacts to read birthdays, and to write the ones you add.
+
+Available in English and French.

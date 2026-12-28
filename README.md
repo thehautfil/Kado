@@ -1,39 +1,54 @@
 # Kado
 
-Widgets Android qui affichent les prochains anniversaires de tes contacts, présentés par Kado, une boîte cadeau dont l'humeur change à l'approche du jour J.
+[Français](README.fr.md)
 
-- Les dates viennent du répertoire du téléphone, quel que soit le compte (Google, CardDAV via DAVx⁵…).
-- L'app n'a pas la permission Internet : rien ne quitte le téléphone.
-- Android 13 minimum.
+Android widgets that show the next birthdays in your contacts, presented by Kado, a gift box whose mood changes as the day gets closer.
 
-## Compiler
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="Home screen with the wide and small widgets">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="Home screen with the large widget">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Main screen of the app">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" alt="Kado’s moods">
+</p>
 
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-.\gradlew testDebugUnitTest assembleDebug
+- Dates come from the phone’s contacts, whichever account they belong to (Google, CardDAV through DAVx⁵…).
+- Birthdays you add are saved to your contacts, so they sync like everything else.
+- The app has no Internet permission: it cannot send your contacts anywhere.
+- English and French. Android 13 or later.
+
+## Build
+
+You need a JDK (17 or later) and the Android SDK (platform 37).
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-L'APK se trouve ensuite dans `app/build/outputs/apk/debug/`.
+The APK ends up in `app/build/outputs/apk/debug/`.
 
-## Organisation
+## Code layout
 
-| Fichier | Rôle |
+Names and comments are in French.
+
+| File | Role |
 |---|---|
-| `Anniversaires.kt` | lecture des dates, âge, tri, humeur (testé, sans dépendance Android) |
-| `Contacts.kt` | lecture du répertoire |
-| `Carnet.kt` | ajout d'une date dans les contacts, sur le compte choisi |
-| `Export.kt` | sauvegarde et partage au format vCard |
-| `Dessin.kt` | dessin des widgets, selon leur taille |
-| `Widgets.kt` | les trois widgets et leur mise à jour |
-| `MainActivity.kt`, `AjoutActivity.kt` | l'écran principal et la saisie d'un anniversaire |
-| `Ecran.kt` | mise en page commune aux écrans |
+| `Anniversaires.kt` | parsing dates, ages, sorting, moods (unit tested, no Android dependency) |
+| `Contacts.kt` | reading the contacts |
+| `Carnet.kt` | adding a date to the contacts, in the chosen account |
+| `Export.kt` | vCard backup and sharing |
+| `Dessin.kt` | drawing the widgets, depending on their size |
+| `Widgets.kt` | the three widgets and their updates |
+| `MainActivity.kt`, `AjoutActivity.kt` | main screen and birthday form |
+| `Ecran.kt` | layout shared by the screens |
 
-Les dessins viennent de `maquettes/kado-v4.html`. Après une retouche : `node outils/export-kado.mjs`.
+English texts are in `app/src/main/res/values/strings.xml`, French ones in `values-fr`. Translations are welcome.
 
-## Licence
+The drawings come from `maquettes/kado-v4.html`. After editing it, run `node outils/export-kado.mjs` (needs ImageMagick).
+
+## License
 
 Copyright (C) 2026 theophile
 
-Kado, code et dessins compris, est un logiciel libre distribué selon les termes de la [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Il est fourni sans aucune garantie.
+Kado, code and artwork, is free software released under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). It comes with no warranty.
 
-La police Nunito garde sa propre licence, la SIL OFL (`app/LICENCE-NUNITO.txt`).
+The Nunito font keeps its own license, the SIL OFL (`app/LICENCE-NUNITO.txt`).
