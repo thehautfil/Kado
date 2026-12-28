@@ -16,6 +16,10 @@ Android widgets that show the next birthdays in your contacts, presented by Kado
 - The app has no Internet permission: it cannot send your contacts anywhere.
 - English and French. Android 13 or later.
 
+## Download
+
+Get the signed APK from the [releases page](https://gitlab.com/thehautfil/kado/-/releases). Requires Android 13 or later. Kado does not update itself: install new versions over the old one.
+
 ## Build
 
 You need a JDK (17 or later) and the Android SDK (platform 37).
