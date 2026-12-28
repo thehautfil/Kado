@@ -1,5 +1,9 @@
 # Kado
 
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="112" alt="Kado, a purple gift box with a yellow bow">
+
+[![Latest release](https://gitlab.com/thehautfil/kado/-/badges/release.svg)](https://gitlab.com/thehautfil/kado/-/releases)
+
 [Français](README.fr.md)
 
 Android widgets that show the next birthdays in your contacts, presented by Kado, a gift box whose mood changes as the day gets closer.
@@ -13,6 +17,8 @@ Android widgets that show the next birthdays in your contacts, presented by Kado
 
 - Dates come from the phone’s contacts, whichever account they belong to (Google, CardDAV through DAVx⁵…).
 - Birthdays you add are saved to your contacts, so they sync like everything else.
+- Edit or remove a birthday from the app.
+- Export everyone, a contact group or a few people, as a full backup or as names and dates only.
 - The app has no Internet permission: it cannot send your contacts anywhere.
 - English and French. Android 12 or later.
 

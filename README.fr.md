@@ -1,10 +1,23 @@
 # Kado
 
+<img src="fastlane/metadata/android/fr-FR/images/icon.png" width="112" alt="Kado, une boîte cadeau violette au nœud jaune">
+
+[![Dernière version](https://gitlab.com/thehautfil/kado/-/badges/release.svg)](https://gitlab.com/thehautfil/kado/-/releases)
+
 [English](README.md)
 
 Widgets Android qui affichent les prochains anniversaires de tes contacts, présentés par Kado, une boîte cadeau dont l'humeur change à l'approche du jour J.
 
+<p>
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1.png" width="24%" alt="Écran d’accueil avec les widgets large et petit">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2.png" width="24%" alt="Écran d’accueil avec le grand widget">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3.png" width="24%" alt="Écran principal de l’app">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4.png" width="24%" alt="Les humeurs de Kado">
+</p>
+
 - Les dates viennent du répertoire du téléphone, quel que soit le compte (Google, CardDAV via DAVx⁵…).
+- Tu peux ajouter, modifier ou retirer un anniversaire depuis l'app : tout est enregistré dans tes contacts.
+- L'export concerne tout le monde, un groupe ou quelques personnes : fiches complètes, ou noms et dates seulement.
 - L'app n'a pas la permission Internet : rien ne quitte le téléphone.
 - Android 12 minimum.
 
