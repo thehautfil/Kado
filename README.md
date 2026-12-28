@@ -30,4 +30,10 @@ L'APK se trouve ensuite dans `app/build/outputs/apk/debug/`.
 
 Les dessins viennent de `maquettes/kado-v4.html`. Après une retouche : `node outils/export-kado.mjs`.
 
-La police Nunito est sous licence SIL OFL (`app/LICENCE-NUNITO.txt`).
+## Licence
+
+Copyright (C) 2026 theophile
+
+Kado, code et dessins compris, est un logiciel libre distribué selon les termes de la [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Il est fourni sans aucune garantie.
+
+La police Nunito garde sa propre licence, la SIL OFL (`app/LICENCE-NUNITO.txt`).
