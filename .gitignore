@@ -1,0 +1,38 @@
+# Documentation privée du serveur : ne jamais publier
+SERVEUR*.md
+ROADMAP.md
+prive/
+
+# Secrets et signature de l'app
+.env
+.env.*
+*.jks
+*.p12
+*.pem
+*.key
+*.keystore
+keystore.properties
+
+# Contacts exportés
+*.vcf
+*.vcard
+*.ics
+*.csv
+
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+
+# Éditeur et système
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Réglages locaux des outils
+.claude/

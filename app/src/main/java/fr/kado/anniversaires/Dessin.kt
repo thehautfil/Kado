@@ -1,0 +1,256 @@
+package fr.kado.anniversaires
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.net.Uri
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** Ce que le widget doit montrer. */
+sealed interface Etat {
+    data object SansPermission : Etat
+    data object Vide : Etat
+    data class Pret(val planning: Planning) : Etat
+
+    companion object {
+        fun actuel(c: Context, jour: LocalDate = LocalDate.now()): Etat =
+            if (!Contacts.autorise(c)) SansPermission
+            else Anniversaires.planning(Contacts.lire(c).personnes, jour)?.let(::Pret) ?: Vide
+    }
+}
+
+/** Dessine un widget complet ; toutes les mesures sont en dp. La taille choisit la mise en page. */
+class Dessin(private val c: Context, private val etat: Etat, private val jour: LocalDate = LocalDate.now(), private val fleche: Boolean = false) {
+    private class Contenu(val fond: Int, val encre: Int, val kado: Int, val nombre: Int?, val titre: String, val message: String, val court: String, val long: String)
+
+    private val contenu = contenu()
+
+    /** Les chapeaux dépassent du cadre habituel : Kado rapetisse un peu pour les garder entiers. */
+    private val chapeau = when (contenu.kado) {
+        R.drawable.kado_noel -> .87f
+        R.drawable.kado_couronne -> .95f
+        else -> 1f
+    }
+
+    /** Bord gauche de Kado, dans son repère : les bras levés prennent plus de place. */
+    private val bord = if (contenu.kado in listOf(R.drawable.kado_fete, R.drawable.kado_couronne)) -14 else 14
+
+    val description: String
+        get() = with(contenu) { listOfNotNull(nombre?.let { "$it ${c.getString(R.string.jours)}" } ?: titre, long.ifEmpty { null }, message).joinToString(". ") }
+
+    fun image(l: Float, h: Float, densite: Float): Bitmap {
+        val b = Bitmap.createBitmap((l * densite).toInt().coerceAtLeast(1), (h * densite).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        Canvas(b).apply {
+            scale(densite, densite)
+            drawColor(contenu.fond)
+            when {
+                estGrand(l, h) -> grand(l, h, (etat as Etat.Pret).planning.suite)
+                l >= 240 -> large(l, h)
+                else -> petit(l, h)
+            }
+        }
+        return b
+    }
+
+    /** Écart entre le bas du widget et la flèche, qui reste dans la partie colorée. */
+    fun basFleche(l: Float, h: Float) = if (estGrand(l, h)) h - hautListe(h) else 0f
+
+    private fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat is Etat.Pret && etat.planning.suite.isNotEmpty()
+    private fun hautListe(h: Float) = maxOf(h * .54f, h - 6 * 56f)
+
+    private fun Canvas.petit(l: Float, h: Float) {
+        val u = minOf(l, h) * .0028f
+        kado(l + l * .12f - 300 * u, h, u)
+        var y = 12f
+        y += titre(15f, y, l - 28, minOf(l, h) * .3f)
+        texte(contenu.court, 15f, y, l - 30, 16f, 800, contenu.encre)
+    }
+
+    private fun Canvas.large(l: Float, h: Float) {
+        val u = minOf(h * .00405f, l * .00195f) * chapeau
+        val x = l - 300 * u + 10
+        kado(x, h, u)
+        val large = x + bord * u - 24
+        var y = 16f
+        y += titre(20f, y, x + 25 * u - 20, 50f)
+        y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
+        val place = ((h - y - 4 - (if (fleche) 50 else 12)) / 19).toInt()
+        if (place > 0) texte(contenu.message, 20f, y + 4, large, 15f, 700, contenu.encre, minOf(place, 3))
+    }
+
+    private fun Canvas.grand(l: Float, h: Float, suite: List<Echeance>) {
+        val haut = hautListe(h)
+        val u = minOf(haut * .0040f, l * .0022f) * chapeau
+        val x = l - 300 * u + 10
+        kado(x, haut + 1, u)
+        val large = x + bord * u - 24
+        var y = 18f
+        y += titre(20f, y, x + 25 * u - 20, 50f)
+        y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
+        val place = ((haut - y - 4 - (if (fleche) 50 else 6)) / 19).toInt()
+        if (place > 0) texte(contenu.message, 20f, y + 4, large, 15f, 700, contenu.encre, minOf(place, 3))
+
+        drawRoundRect(RectF(0f, haut, l, h + 40), 26f, 26f, Paint(1).apply { color = BLANC })
+        val lignes = minOf(((h - haut - 8) / 50).toInt().coerceAtLeast(1), suite.size)
+        val pas = minOf((h - haut - 8) / lignes, 62f)
+        suite.take(lignes).forEachIndexed { i, e -> ligne(e, haut + 4 + pas * i, pas, l, PASTELS[i % PASTELS.size]) }
+    }
+
+    private fun Canvas.ligne(e: Echeance, y: Float, pas: Float, l: Float, couleur: Int) {
+        val cy = y + pas / 2
+        val photo = e.personne.photo?.let(::photo)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        if (photo != null) {
+            p.shader = BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+                val k = 38f / minOf(photo.width, photo.height)
+                setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate(37 - photo.width * k / 2, cy - photo.height * k / 2) })
+            }
+        } else p.color = couleur
+        drawCircle(37f, cy, 19f, p)
+        if (photo == null) {
+            val t = pinceau(17f, 900, ENCRE).apply { textAlign = Paint.Align.CENTER }
+            drawText(e.personne.nom.take(1).uppercase(), 37f, cy + 6, t)
+        }
+        val nombre = e.jours.toString()
+        val gros = pinceau(22f, 900, ENCRE)
+        val unite = pinceau(13f, 800, ENCRE)
+        val lu = unite.measureText(" j")
+        val ln = gros.measureText(nombre)
+        drawText(nombre, l - 18 - lu - ln, cy + 7, gros)
+        drawText(" j", l - 18 - lu, cy + 7, unite)
+        val large = l - 18 - lu - ln - 10 - 68
+        val nom = mesure(e.personne.nom, large, 16f, 800, 1)
+        val detail = mesure(listOfNotNull(age(e), date(e.date)).joinToString(", "), large, 13f, 700, 1, ENCRE_DOUCE)
+        val top = cy - (nom.height + detail.height) / 2f
+        dessine(nom, 68f, top)
+        dessine(detail, 68f, top + nom.height)
+    }
+
+    /** Les images de Kado couvrent x -20..320 et y -40..258 dans son repère de dessin. */
+    private fun Canvas.kado(x: Float, bas: Float, u: Float) {
+        val b = BitmapFactory.decodeResource(c.resources, contenu.kado, BitmapFactory.Options().apply { inScaled = false })
+        drawBitmap(b, null, RectF(x - 20 * u, bas - 298 * u, x + 320 * u, bas), Paint(Paint.FILTER_BITMAP_FLAG))
+    }
+
+    private fun Canvas.titre(x: Float, y: Float, large: Float, taille: Float): Float {
+        val n = contenu.nombre?.toString()
+        if (n == null) return texte(contenu.titre, x, y + 2, large, reduit(contenu.titre, large, 28f), 900, contenu.encre) + 2
+        val gros = pinceau(taille, 900, contenu.encre).apply { letterSpacing = -.02f }
+        val petit = pinceau(17f, 900, contenu.encre)
+        val base = y + taille * .8f
+        drawText(n, x, base, gros)
+        drawText(c.getString(R.string.jours), x + gros.measureText(n) + 4, base, petit)
+        return taille * .98f
+    }
+
+    private fun reduit(t: String, large: Float, taille: Float): Float =
+        minOf(taille, taille * (large.toInt() - 2) / pinceau(taille, 900, 0).measureText(t)).coerceAtLeast(16f)
+
+    private fun Canvas.texte(t: String, x: Float, y: Float, large: Float, taille: Float, gras: Int, couleur: Int, lignes: Int = 1): Float {
+        if (t.isEmpty()) return 0f
+        return mesure(t, large, taille, gras, lignes, couleur).also { dessine(it, x, y) }.height.toFloat()
+    }
+
+    private fun Canvas.dessine(m: Layout, x: Float, y: Float) {
+        save(); translate(x, y); m.draw(this); restore()
+    }
+
+    private fun mesure(t: String, large: Float, taille: Float, gras: Int, lignes: Int, couleur: Int = ENCRE): StaticLayout =
+        StaticLayout.Builder.obtain(t, 0, t.length, pinceau(taille, gras, couleur), large.toInt().coerceAtLeast(1))
+            .setMaxLines(lignes).setEllipsize(TextUtils.TruncateAt.END).setIncludePad(false).setLineSpacing(0f, .95f).build()
+
+    private fun pinceau(taille: Float, gras: Int, couleur: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+        textSize = taille; color = couleur; typeface = police(c, gras); isLinearText = true
+    }
+
+    private fun photo(uri: String): Bitmap? = try {
+        c.contentResolver.openInputStream(Uri.parse(uri))?.use(BitmapFactory::decodeStream)
+    } catch (_: Exception) { null }
+
+    private fun age(e: Echeance) = e.age?.let { if (it == 1) c.getString(R.string.un_an) else c.getString(R.string.ans, it) }
+
+    private fun contenu(): Contenu {
+        if (etat !is Etat.Pret) {
+            val permission = etat == Etat.SansPermission
+            return Contenu(
+                0xFF9FB6D9.toInt(), ENCRE, if (permission) R.drawable.kado_normal else R.drawable.kado_detective, null,
+                c.getString(if (permission) R.string.permission_titre else R.string.vide_titre),
+                c.getString(if (permission) R.string.permission_message else R.string.vide_message), c.getString(R.string.touche_moi), "",
+            )
+        }
+        val p = etat.planning
+        val tete = p.vedettes.first()
+        val age = age(tete).takeIf { p.vedettes.size == 1 }
+        val noms = p.vedettes.map { it.personne.nom }
+        val prenoms = noms.map { it.substringBefore(' ') }
+        fun liste(l: List<String>) = when (l.size) {
+            1 -> l[0]
+            2 -> c.getString(R.string.et, l[0], l[1])
+            else -> c.getString(R.string.et_autres, l[0], l[1], l.size - 2)
+        }
+        val (fond, kado, messages) = when (p.humeur) {
+            Humeur.ENDORMI -> Triple(0xFF2A1F6B, R.drawable.kado_endormi, R.array.messages_endormi)
+            Humeur.JUGE -> Triple(0xFF74E0C4, costume(), R.array.messages_juge)
+            Humeur.EMERVEILLE -> Triple(0xFF5CC8FF, R.drawable.kado_emerveille, R.array.messages_emerveille)
+            Humeur.PANIQUE -> Triple(0xFFFF7A45, R.drawable.kado_panique, R.array.messages_panique)
+            Humeur.FETE -> Triple(0xFFFF7FB2, if (p.vedettes.any { (it.age ?: 1) % 10 == 0 }) R.drawable.kado_couronne else R.drawable.kado_fete, R.array.messages_fete)
+            Humeur.TRISTE -> Triple(0xFFA9BEDB, R.drawable.kado_triste, R.array.messages_triste)
+        }
+        val titre = when (p.humeur) {
+            Humeur.TRISTE -> c.getString(R.string.hier)
+            Humeur.FETE -> age?.let { c.getString(R.string.ans_fete, it) } ?: c.getString(R.string.aujourdhui)
+            Humeur.PANIQUE -> c.getString(R.string.demain)
+            else -> ""
+        }
+        val detail = when {
+            p.humeur == Humeur.FETE -> null
+            age != null -> age
+            p.jours > 1 -> date(tete.date)
+            else -> null
+        }
+        return Contenu(
+            fond.toInt(), if (p.humeur == Humeur.ENDORMI) BLANC else ENCRE, kado, p.jours.takeIf { it > 1 }, titre,
+            c.resources.getStringArray(messages).let { it[jour.dayOfYear % it.size] },
+            liste(prenoms), listOfNotNull(liste(if (noms.size == 1) noms else prenoms), detail).joinToString(", "),
+        )
+    }
+
+    /** Entre 8 et 30 jours avant, Kado s'habille selon la saison. */
+    private fun costume() = when {
+        jour.monthValue == 12 -> R.drawable.kado_noel
+        jour.monthValue == 10 && jour.dayOfMonth >= 15 -> R.drawable.kado_halloween
+        jour.monthValue in 7..8 -> R.drawable.kado_ete
+        else -> R.drawable.kado_juge
+    }
+
+    companion object {
+        const val BLANC = -1
+        val ENCRE = 0xFF2B1650.toInt()
+        private val ENCRE_DOUCE = 0xFF6B5C85.toInt()
+        private val PASTELS = listOf(0xFF74E0C4, 0xFFC9B0FF, 0xFFFFB3CF, 0xFFFFD27A, 0xFF9ADCFF).map { it.toInt() }
+        private val polices = java.util.concurrent.ConcurrentHashMap<Int, Typeface>()
+
+        fun police(c: Context, gras: Int): Typeface = polices.getOrPut(gras) {
+            val police = android.graphics.fonts.Font.Builder(c.resources, R.font.nunito)
+                .setFontVariationSettings("'wght' $gras").setWeight(gras).build()
+            Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(police).build()).setSystemFallback("sans-serif").build()
+        }
+
+        fun date(d: LocalDate): String =
+            if (d.dayOfMonth == 1) "1er\u00a0" + DateTimeFormatter.ofPattern("MMMM", Locale.FRENCH).format(d)
+            else DateTimeFormatter.ofPattern("d\u00a0MMMM", Locale.FRENCH).format(d)
+    }
+}

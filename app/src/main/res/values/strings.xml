@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kado</string>
+    <string name="widget_petit">Petit</string>
+    <string name="widget_large">Large</string>
+    <string name="widget_grand">Grand</string>
+    <string name="widget_petit_description">Le prochain anniversaire, en un coup d’œil.</string>
+    <string name="widget_large_description">Le prochain anniversaire, et ce que Kado en pense.</string>
+    <string name="widget_grand_description">Le prochain anniversaire et les suivants.</string>
+
+    <string name="demain">Demain !</string>
+    <string name="aujourdhui">C’est le jour J !</string>
+    <string name="jour_j">Aujourd’hui</string>
+    <string name="hier">Hier…</string>
+    <string name="jours">jours</string>
+    <string name="ans">%d ans</string>
+    <string name="un_an">1 an</string>
+    <string name="ans_fete">%s !</string>
+    <string name="et">%1$s et %2$s</string>
+    <string name="et_autres">%1$s, %2$s +%3$d</string>
+
+    <string name="vide_titre">Personne ?</string>
+    <string name="vide_message">Ajoute des dates d’anniversaire dans tes contacts.</string>
+    <string name="touche_moi">Touche-moi</string>
+    <string name="permission_titre">Toc toc !</string>
+    <string name="permission_message">Touche-moi pour m’ouvrir tes contacts.</string>
+
+    <string-array name="messages_endormi">
+        <item>Réveille-moi quand ça approche.</item>
+        <item>Rien ne presse. Je dors.</item>
+        <item>Encore cinq minutes…</item>
+    </string-array>
+    <string-array name="messages_juge">
+        <item>Je dis ça, je dis rien.</item>
+        <item>Tu n’oublies rien ? Sûr ?</item>
+        <item>Je note que tu n’as rien prévu.</item>
+    </string-array>
+    <string-array name="messages_emerveille">
+        <item>Et le cadeau, il est où ?</item>
+        <item>Ça sent le gâteau !</item>
+        <item>J’ai déjà mis mon plus beau nœud.</item>
+    </string-array>
+    <string-array name="messages_panique">
+        <item>Tu as un cadeau, hein ? HEIN ?</item>
+        <item>Les magasins ferment bientôt !</item>
+        <item>Respire. Non, cours !</item>
+    </string-array>
+    <string-array name="messages_fete">
+        <item>Vite, un petit mot !</item>
+        <item>Appelle, ça fait toujours plaisir.</item>
+        <item>C’est l’heure du gâteau !</item>
+    </string-array>
+    <string-array name="messages_triste">
+        <item>Il est encore temps de t’excuser.</item>
+        <item>Mieux vaut tard que jamais.</item>
+        <item>On dira que le message s’est perdu.</item>
+    </string-array>
+
+    <string name="autoriser">Autoriser l’accès aux contacts</string>
+    <string name="permission_explication">Kado lit les dates d’anniversaire de tes contacts. Rien ne quitte ton téléphone.</string>
+    <string name="ajouter_widget">Ajouter un widget</string>
+    <string name="ajouter_widget_aide">Appuie longuement sur l’écran d’accueil, choisis Widgets, puis Kado.</string>
+    <string name="prochains">Prochains anniversaires</string>
+    <string name="aucun">Aucun de tes contacts n’a de date d’anniversaire. Ouvre une fiche dans l’app Contacts et remplis le champ « Anniversaire ».</string>
+    <string name="illisibles">Dates que je n’arrive pas à lire</string>
+    <string name="humeurs">Les humeurs de Kado</string>
+    <string name="suivant">Anniversaire suivant</string>
+
+    <string name="ajouter">Ajouter un anniversaire</string>
+    <string name="nom">Nom</string>
+    <string name="jour">Jour</string>
+    <string name="mois">Mois</string>
+    <string name="annee">Année</string>
+    <string name="facultatif">facultatif</string>
+    <string name="enregistrer_dans">Enregistrer dans</string>
+    <string name="ce_telephone">Ce téléphone</string>
+    <string name="enregistrer">Enregistrer</string>
+    <string name="fiche_nouvelle">Kado créera un nouveau contact.</string>
+    <string name="fiche_existante">Déjà dans tes contacts : Kado complétera sa fiche.</string>
+    <string name="fiche_homonymes">Plusieurs contacts portent ce nom. Ajoute la date dans l’app Contacts pour choisir le bon.</string>
+    <string name="nom_manquant">Il manque le nom.</string>
+    <string name="date_invalide">Cette date n’existe pas ou n’est pas encore passée.</string>
+    <string name="remplacer_titre">Remplacer la date ?</string>
+    <string name="remplacer_message">%1$s a déjà une date d’anniversaire : %2$s.</string>
+    <string name="remplacer">Remplacer</string>
+    <string name="enregistre">Anniversaire de %s enregistré.</string>
+    <string name="enregistrement_rate">L’enregistrement a échoué. Rien n’a été modifié.</string>
+    <string name="ecriture_refusee">Sans cette autorisation, Kado ne peut pas écrire dans tes contacts.</string>
+
+    <string name="exporter">Exporter</string>
+    <string name="exporter_aide">La sauvegarde contient les fiches complètes des personnes qui ont un anniversaire. Pour la restaurer, ouvre le fichier avec l’app Contacts.</string>
+    <string name="sauvegarder">Sauvegarder dans un fichier</string>
+    <string name="partager_aide">Le partage ne contient que les noms et les dates, sans numéro ni adresse.</string>
+    <string name="partager">Partager les dates</string>
+    <string name="sauvegarde_ratee">La sauvegarde a échoué.</string>
+    <plurals name="sauvegarde_ok">
+        <item quantity="one">%d contact sauvegardé.</item>
+        <item quantity="many">%d contacts sauvegardés.</item>
+        <item quantity="other">%d contacts sauvegardés.</item>
+    </plurals>
+</resources>
