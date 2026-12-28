@@ -1,0 +1,3 @@
+* Choisis qui exporter : tout le monde, un groupe de contacts ou quelques personnes
+* Modifie, partage ou retire un anniversaire depuis l’app
+* Compatible avec Android 12

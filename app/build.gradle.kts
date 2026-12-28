@@ -5,11 +5,13 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId = "fr.kado.anniversaires"
-        minSdk = 33
+        minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
+    // La version d'essai s'installe à côté de la vraie, signée avec une autre clé.
+    buildTypes { debug { applicationIdSuffix = ".essai" } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

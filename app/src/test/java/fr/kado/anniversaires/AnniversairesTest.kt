@@ -76,6 +76,22 @@ class AnniversairesTest {
         assertEquals(listOf(1990, 1990), r.map { it.naissance.annee })
     }
 
+    @Test fun `un doublon fusionne garde ses groupes`() {
+        val r = Anniversaires.sansDoublons(listOf(p("Ana", "--06-10").copy(groupes = setOf("Famille")), p("Ana", "1990-06-10").copy(groupes = setOf("Travail"))))
+        assertEquals(setOf("Famille", "Travail"), r.single().groupes)
+    }
+
+    @Test fun `reunit les groupes de meme nom de plusieurs comptes`() {
+        val r = Anniversaires.parGroupe(listOf(
+            p("Zoé", "--01-02").copy(contact = "z", groupes = setOf("Travail", "Famille")),
+            p("Ana", "--06-10").copy(contact = "a", groupes = setOf("famille ")),
+            p("Léo", "--07-10").copy(contact = "l"),
+            p("Sam", "--08-10").copy(groupes = setOf("Sport")),
+        ))
+        assertEquals(listOf("Famille", "Travail"), r.keys.toList())
+        assertEquals(setOf("z", "a"), r["Famille"])
+    }
+
     @Test fun `ecrit une date que l'on sait relire`() {
         val j = d("2026-12-27")
         assertEquals("1990-05-04", Anniversaires.ecrire(4, 5, 1990, j))

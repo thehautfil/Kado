@@ -3,7 +3,6 @@ package fr.kado.anniversaires
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
-import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Outline
@@ -70,40 +69,16 @@ class MainActivity : Ecran() {
         }
         (etat as? Etat.Pret)?.planning?.let { p ->
             section(R.string.prochains)
+            page.addView(ligne(getString(R.string.prochains_aide), 16f, 600, doux), marge(8))
             (p.vedettes.filter { it.jours >= 0 } + p.suite).forEach { page.addView(personne(it), marge(4)) }
         }
-        lecture?.personnes?.takeIf { it.isNotEmpty() }?.let { personnes ->
+        if (lecture?.personnes?.isNotEmpty() == true) {
             section(R.string.exporter)
             page.addView(ligne(getString(R.string.exporter_aide), 16f, 600, doux), marge(8))
-            page.addView(bouton(getString(R.string.sauvegarder)) { choisirFichier() }, marge(12))
-            page.addView(ligne(getString(R.string.partager_aide), 16f, 600, doux), marge(20))
-            page.addView(bouton(getString(R.string.partager)) { partager(personnes) }, marge(12))
+            page.addView(bouton(getString(R.string.exporter_choisir)) { startActivity(Intent(this, ExportActivity::class.java)) }, marge(12))
         }
         section(R.string.humeurs)
         exemples().forEach { page.addView(apercu(it), marge(12)) }
-    }
-
-    private fun choisirFichier() = startActivityForResult(
-        Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(Export.TYPE)
-            .putExtra(Intent.EXTRA_TITLE, "kado-${LocalDate.now()}.vcf"),
-        SAUVEGARDE,
-    )
-
-    @Deprecated("L'équivalent récent demande AndroidX")
-    override fun onActivityResult(code: Int, resultat: Int, data: Intent?) {
-        val cible = data?.data ?: return
-        if (code != SAUVEGARDE || resultat != RESULT_OK) return
-        thread {
-            val n = runCatching { Export.sauvegarder(this, Contacts.lire(this).personnes, cible) }.getOrNull()
-            runOnUiThread { message(if (n == null) getString(R.string.sauvegarde_ratee) else resources.getQuantityString(R.plurals.sauvegarde_ok, n, n)) }
-        }
-    }
-
-    private fun partager(personnes: List<Personne>) {
-        val uri = Export.fichierPartage(this, personnes)
-        val envoi = Intent(Intent.ACTION_SEND).setType(Export.TYPE).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        envoi.clipData = ClipData.newRawUri("", uri)
-        startActivity(Intent.createChooser(envoi, null))
     }
 
     private fun personne(e: Echeance) = LinearLayout(this).apply {
@@ -116,7 +91,7 @@ class MainActivity : Ecran() {
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         addView(ligne(if (e.jours == 0) getString(R.string.jour_j) else "${e.jours} ${getString(R.string.j_court)}", 20f, 900, texte))
         e.personne.contact?.let { uri ->
-            setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) } }
+            setOnClickListener { startActivity(Intent(context, AjoutActivity::class.java).setData(Uri.parse(uri))) }
         }
     }
 
@@ -159,6 +134,4 @@ class MainActivity : Ecran() {
         }.getOrDefault(false)
         if (ok) prefs.edit().putLong("apercus", version).apply()
     }
-
-    private companion object { const val SAUVEGARDE = 2 }
 }

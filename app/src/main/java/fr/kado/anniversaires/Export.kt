@@ -1,8 +1,10 @@
 package fr.kado.anniversaires
 
+import android.content.ClipData
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -19,7 +21,7 @@ object Export {
 
     fun fichier(c: Context) = File(c.cacheDir, NOM)
 
-    /** Fiches complètes (numéros, photos…) des personnes qui ont un anniversaire. Renvoie leur nombre. */
+    /** Fiches complètes (numéros, photos…) des personnes choisies. Renvoie leur nombre. */
     fun sauvegarder(c: Context, personnes: List<Personne>, cible: Uri): Int {
         // Tout est lu avant d'ouvrir la cible : un échec ne laisse pas un fichier tronqué.
         val fiches = personnes.mapNotNull { it.contact }.distinct().map { contact ->
@@ -31,7 +33,14 @@ object Export {
     }
 
     /** Noms et dates seulement. */
-    fun fichierPartage(c: Context, personnes: List<Personne>): Uri {
+    fun partager(c: Context, personnes: List<Personne>) {
+        val uri = fichierPartage(c, personnes)
+        val envoi = Intent(Intent.ACTION_SEND).setType(TYPE).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        envoi.clipData = ClipData.newRawUri("", uri)
+        c.startActivity(Intent.createChooser(envoi, null))
+    }
+
+    private fun fichierPartage(c: Context, personnes: List<Personne>): Uri {
         fichier(c).writeText(personnes.sortedBy { it.nom }.joinToString("", transform = Anniversaires::vcard))
         return Uri.parse("content://${c.packageName}.partage/$NOM")
     }

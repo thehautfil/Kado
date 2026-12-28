@@ -6,11 +6,11 @@ Widgets Android qui affichent les prochains anniversaires de tes contacts, prés
 
 - Les dates viennent du répertoire du téléphone, quel que soit le compte (Google, CardDAV via DAVx⁵…).
 - L'app n'a pas la permission Internet : rien ne quitte le téléphone.
-- Android 13 minimum.
+- Android 12 minimum.
 
 ## Télécharger
 
-L'app signée est sur la [page des versions](https://gitlab.com/thehautfil/kado/-/releases). Il faut Android 13 ou plus récent. Kado ne se met pas à jour tout seul : installe les nouvelles versions par-dessus l'ancienne.
+L'app signée est sur la [page des versions](https://gitlab.com/thehautfil/kado/-/releases). Il faut Android 12 ou plus récent. Kado ne se met pas à jour tout seul : installe les nouvelles versions par-dessus l'ancienne.
 
 ## Compiler
 

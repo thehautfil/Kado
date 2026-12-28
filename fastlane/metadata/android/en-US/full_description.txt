@@ -13,7 +13,8 @@ Asleep when nothing is coming up, judgmental a few weeks before, starry-eyed in 
 * Kado reads the birthdays already in your phone’s contacts, whichever account they belong to
 * Add a birthday from the app: it is saved to your contacts, in the account you choose
 * To sync with your own CardDAV server, use an app such as DAVx⁵: Kado picks up the dates by itself
-* Export: a full backup of the contacts who have a birthday, or just the names and dates to share with your family
+* Edit or remove a birthday without leaving the app
+* Export everyone, a contact group or just a few people: a full backup, or only the names and dates to share with your family
 
 <b>Private</b>
 

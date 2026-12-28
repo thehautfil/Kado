@@ -96,13 +96,32 @@
     <string name="ecriture_refusee">Without this permission, Kado can’t write to your contacts.</string>
 
     <string name="exporter">Export</string>
-    <string name="exporter_aide">The backup holds the full contact details of everyone with a birthday. To restore it, open the file with the Contacts app.</string>
+    <string name="exporter_aide">Export everyone, a group such as family, or just a few people.</string>
     <string name="sauvegarder">Back up to a file</string>
-    <string name="partager_aide">Sharing only includes names and dates, no numbers or addresses.</string>
+    <string name="partager_aide">Names and dates only, no numbers or addresses</string>
     <string name="partager">Share the dates</string>
     <string name="sauvegarde_ratee">The backup failed.</string>
     <plurals name="sauvegarde_ok">
         <item quantity="one">%d contact backed up.</item>
         <item quantity="other">%d contacts backed up.</item>
     </plurals>
+
+    <string name="prochains_aide">Tap someone to change, share or remove their date.</string>
+    <string name="modifier">Edit birthday</string>
+    <string name="partager_date">Share this date</string>
+    <string name="voir_fiche">Open contact card</string>
+    <string name="retirer">Remove birthday</string>
+    <string name="retirer_titre">Remove this birthday?</string>
+    <string name="retirer_message">The date will be removed from %1$s’s contact card. The contact stays.</string>
+    <string name="retirer_oui">Remove</string>
+    <string name="retire">Birthday removed for %1$s.</string>
+    <string name="lecture_seule">This date comes from an app that doesn’t allow changes. Edit it there.</string>
+    <string name="exporter_choisir">Choose who to export</string>
+    <string name="exporter_titre">Who to export?</string>
+    <string name="tous">Everyone (%1$d)</string>
+    <string name="groupes">Groups</string>
+    <string name="groupe">%1$s (%2$d)</string>
+    <string name="personnes">People</string>
+    <string name="personne_choisie">Choose at least one person.</string>
+    <string name="sauvegarder_aide">Full contact cards, to be reopened with the Contacts app</string>
 </resources>

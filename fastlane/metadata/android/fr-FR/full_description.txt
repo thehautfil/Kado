@@ -13,7 +13,8 @@ Il dort quand rien n’est prévu, te juge quelques semaines avant, a des étoil
 * Kado lit les anniversaires déjà présents dans les contacts du téléphone, quel que soit leur compte
 * Ajoute un anniversaire depuis l’app : il est enregistré dans tes contacts, dans le compte de ton choix
 * Pour synchroniser avec ton propre serveur CardDAV, utilise une app comme DAVx⁵ : Kado retrouve les dates tout seul
-* Export : une sauvegarde complète des contacts qui ont un anniversaire, ou seulement les noms et les dates à partager avec tes proches
+* Modifie ou retire un anniversaire sans quitter l’app
+* Exporte tout le monde, un groupe de contacts ou seulement quelques personnes : une sauvegarde complète, ou juste les noms et les dates à partager avec tes proches
 
 <b>Privé</b>
 

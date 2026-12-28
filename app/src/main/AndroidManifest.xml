@@ -25,6 +25,7 @@
         </activity>
 
         <activity android:name=".AjoutActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ExportActivity" android:exported="false" />
         <provider
             android:name=".PartageProvider"
             android:authorities="${applicationId}.partage"

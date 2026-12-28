@@ -89,7 +89,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         y += titre(20f, y, x + 25 * u - 20, 50f)
         y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
         val place = ((h - y - 4 - (if (fleche) 50 else 12)) / 19).toInt()
-        if (place > 0) texte(contenu.message, 20f, y + 4, large, 15f, 700, contenu.encre, minOf(place, 3))
+        phrase(20f, y + 4, large, minOf(place, 3))
     }
 
     private fun Canvas.grand(l: Float, h: Float, suite: List<Echeance>) {
@@ -102,7 +102,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         y += titre(20f, y, x + 25 * u - 20, 50f)
         y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
         val place = ((haut - y - 4 - (if (fleche) 50 else 6)) / 19).toInt()
-        if (place > 0) texte(contenu.message, 20f, y + 4, large, 15f, 700, contenu.encre, minOf(place, 3))
+        phrase(20f, y + 4, large, minOf(place, 3))
 
         drawRoundRect(RectF(0f, haut, l, h + 40), 26f, 26f, Paint(1).apply { color = BLANC })
         val lignes = minOf(((h - haut - 8) / 50).toInt().coerceAtLeast(1), suite.size)
@@ -160,6 +160,13 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
 
     private fun reduit(t: String, large: Float, taille: Float): Float =
         minOf(taille, taille * (large.toInt() - 2) / pinceau(taille, 900, 0).measureText(t)).coerceAtLeast(16f)
+
+    /** La phrase de Kado, seulement si elle tient en entier. */
+    private fun Canvas.phrase(x: Float, y: Float, large: Float, lignes: Int) {
+        if (lignes < 1) return
+        val m = mesure(contenu.message, large, 15f, 700, lignes, contenu.encre)
+        if (m.getEllipsisCount(m.lineCount - 1) == 0) dessine(m, x, y)
+    }
 
     private fun Canvas.texte(t: String, x: Float, y: Float, large: Float, taille: Float, gras: Int, couleur: Int, lignes: Int = 1): Float {
         if (t.isEmpty()) return 0f

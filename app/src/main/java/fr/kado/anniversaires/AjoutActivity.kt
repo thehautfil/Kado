@@ -1,7 +1,9 @@
 package fr.kado.anniversaires
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -15,12 +17,16 @@ import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
+import android.widget.TextView
 import java.time.LocalDate
 import java.time.Month
 import java.time.format.TextStyle
 import kotlin.concurrent.thread
 
-/** Ajoute un anniversaire aux contacts : complète la fiche si la personne existe déjà, sinon en crée une. */
+/**
+ * Ajoute un anniversaire aux contacts : complète la fiche si la personne existe déjà, sinon en crée une.
+ * Avec l'adresse d'un contact, modifie, partage ou retire sa date.
+ */
 class AjoutActivity : Ecran() {
     private lateinit var nom: AutoCompleteTextView
     private lateinit var jour: EditText
@@ -29,20 +35,25 @@ class AjoutActivity : Ecran() {
     private lateinit var compte: Spinner
     private var fiches: Map<String, List<Carnet.Fiche>> = emptyMap()
     private var comptes: List<Carnet.Compte> = emptyList()
+    private var modifiee: Carnet.Fiche? = null
+    private var apresAccord: () -> Unit = {}
     private val prefs by lazy { getSharedPreferences("kado", MODE_PRIVATE) }
 
     override fun onCreate(etat: Bundle?) {
         super.onCreate(etat)
         if (!Contacts.autorise(this)) return finish()
 
-        page.addView(ligne(getString(R.string.ajouter), 28f, 900, texte).apply { isAccessibilityHeading = true })
+        page.addView(ligne(getString(if (intent.data == null) R.string.ajouter else R.string.modifier), 28f, 900, texte).apply { isAccessibilityHeading = true })
         nom = AutoCompleteTextView(this).apply {
             threshold = 2
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
-        champ(R.string.nom, nom)
         val aide = ligne("", 15f, 600, doux)
-        page.addView(aide, marge(4))
+        val titre = ligne("", 20f, 800, texte)
+        if (intent.data == null) {
+            champ(R.string.nom, nom)
+            page.addView(aide, marge(4))
+        } else page.addView(titre, marge(12))
 
         jour = nombre()
         mois = Spinner(this).apply { adapter = liste(Month.entries.map { it.getDisplayName(TextStyle.FULL, Dessin.langue(context)) }); setSelection(LocalDate.now().monthValue - 1) }
@@ -57,6 +68,7 @@ class AjoutActivity : Ecran() {
         val zoneCompte = colonne().apply { etiquette(this, R.string.enregistrer_dans, compte); visibility = View.GONE }
         page.addView(zoneCompte, marge(20))
         page.addView(bouton(getString(R.string.enregistrer)) { enregistrer() }, marge(28))
+        intent.data?.let { return modifier(it, titre, etat == null) }
 
         fun actualiser() {
             val trouvees = trouvees()
@@ -88,6 +100,50 @@ class AjoutActivity : Ecran() {
         }
     }
 
+    private fun modifier(contact: Uri, titre: TextView, remplir: Boolean) = thread {
+        val carnet = Carnet(this)
+        val fiche = carnet.fiche(contact)
+        val date = fiche?.let(carnet::dateActuelle)?.let(Anniversaires::lire)
+        val permis = fiche != null && carnet.peutModifier(fiche)
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            if (fiche == null || date == null) return@runOnUiThread finish()
+            modifiee = fiche
+            titre.text = fiche.nom
+            if (remplir) {
+                jour.setText(date.jour.dayOfMonth.toString())
+                mois.setSelection(date.jour.monthValue - 1)
+                annee.setText(date.annee?.toString().orEmpty())
+            }
+            if (!permis) page.addView(ligne(getString(R.string.lecture_seule), 15f, 600, doux), marge(12))
+            page.addView(lien(R.string.partager_date) { Export.partager(this, listOf(Personne(fiche.nom, date))) }, marge(20))
+            page.addView(lien(R.string.voir_fiche) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, contact)) } }, marge(4))
+            if (permis) page.addView(lien(R.string.retirer) { confirmerRetrait(carnet, fiche) }, marge(4))
+        }
+    }.let { }
+
+    private fun lien(titre: Int, action: () -> Unit) = bouton(getString(titre), action).apply { background = null; setTextColor(texte) }
+
+    private fun confirmerRetrait(carnet: Carnet, fiche: Carnet.Fiche): Unit = avecAccord {
+        android.app.AlertDialog.Builder(this).setTitle(R.string.retirer_titre).setMessage(getString(R.string.retirer_message, fiche.nom))
+            .setPositiveButton(R.string.retirer_oui) { _, _ ->
+                thread { terminer(runCatching { carnet.retirer(fiche) }.isSuccess, getString(R.string.retire, fiche.nom)) }
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    /** Demande l'écriture dans les contacts si besoin, puis poursuit. */
+    private fun avecAccord(action: () -> Unit) {
+        if (checkSelfPermission(Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) return action()
+        apresAccord = action
+        requestPermissions(arrayOf(Manifest.permission.WRITE_CONTACTS), 1)
+    }
+
+    private fun terminer(reussi: Boolean, succes: String) = runOnUiThread {
+        message(if (reussi) succes else getString(R.string.enregistrement_rate))
+        if (reussi) finish()
+    }
+
     private fun cle(nom: String) = nom.trim().lowercase()
     private fun trouvees() = fiches[cle(nom.text.toString())].orEmpty()
     private fun choix(l: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, l)
@@ -111,19 +167,27 @@ class AjoutActivity : Ecran() {
 
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(code, noms, r)
-        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) enregistrer() else message(getString(R.string.ecriture_refusee))
+        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) apresAccord() else message(getString(R.string.ecriture_refusee))
     }
 
     private fun enregistrer() {
-        val qui = nom.text.toString().trim()
-        val trouvees = trouvees()
+        val fixe = modifiee
+        if (intent.data != null && fixe == null) return
+        val qui = fixe?.nom ?: nom.text.toString().trim()
+        val trouvees = if (fixe != null) listOf(fixe) else trouvees()
         val texteAnnee = annee.text.toString()
         val date = jour.text.toString().toIntOrNull()?.let { Anniversaires.ecrire(it, mois.selectedItemPosition + 1, texteAnnee.toIntOrNull(), LocalDate.now()) }
         if (qui.isEmpty()) { nom.error = getString(R.string.nom_manquant); nom.requestFocus(); return }
         if (trouvees.size > 1) return message(getString(R.string.fiche_homonymes))
         if (date == null) { jour.error = getString(R.string.date_invalide); jour.requestFocus(); return }
-        if (checkSelfPermission(Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            return requestPermissions(arrayOf(Manifest.permission.WRITE_CONTACTS), 1)
+        if (checkSelfPermission(Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED) return avecAccord(::enregistrer)
+        if (fixe != null) {
+            thread {
+                val carnet = Carnet(this)
+                if (carnet.peutModifier(fixe)) terminer(runCatching { carnet.modifier(fixe, date) }.isSuccess, getString(R.string.enregistre, qui))
+                else runOnUiThread { message(getString(R.string.lecture_seule)) }
+            }
+            return
         }
         val cible = comptes.getOrNull(compte.selectedItemPosition) ?: return
         val fiche = trouvees.firstOrNull()
@@ -148,9 +212,6 @@ class AjoutActivity : Ecran() {
     private fun ecrire(carnet: Carnet, qui: String, fiche: Carnet.Fiche?, date: String, cible: Carnet.Compte) = thread {
         val erreur = runCatching { if (fiche != null) carnet.completer(fiche, date, cible) else carnet.creer(qui, date, cible) }.exceptionOrNull()
         if (erreur == null && fiche == null) prefs.edit().putString("compte", "${cible.type}/${cible.nom}").apply()
-        runOnUiThread {
-            message(if (erreur == null) getString(R.string.enregistre, qui) else getString(R.string.enregistrement_rate))
-            if (erreur == null) finish()
-        }
+        terminer(erreur == null, getString(R.string.enregistre, qui))
     }
 }

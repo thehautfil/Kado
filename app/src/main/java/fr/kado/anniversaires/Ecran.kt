@@ -20,6 +20,8 @@ import android.widget.Toast
 /** Mise en page et composants communs aux écrans de l'app. */
 abstract class Ecran : Activity() {
     protected lateinit var page: LinearLayout
+    /** Zone fixe sous la page, pour les actions toujours visibles. */
+    protected lateinit var pied: LinearLayout
     private val nuit get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     protected val texte get() = getColor(if (nuit) android.R.color.system_neutral1_50 else android.R.color.system_neutral1_900)
     protected val doux get() = getColor(if (nuit) android.R.color.system_neutral2_200 else android.R.color.system_neutral2_700)
@@ -27,11 +29,13 @@ abstract class Ecran : Activity() {
     override fun onCreate(etat: Bundle?) {
         super.onCreate(etat)
         page = colonne().apply { setPadding(dp(20), dp(16), dp(20), dp(40)) }
-        setContentView(ScrollView(this).apply {
+        pied = colonne().apply { setPadding(dp(20), 0, dp(20), 0) }
+        setContentView(colonne().apply {
             setBackgroundColor(getColor(if (nuit) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_10))
-            addView(page)
+            addView(ScrollView(context).apply { addView(page) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(pied)
             setOnApplyWindowInsetsListener { v, i ->
-                val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
                 v.setPadding(b.left, b.top, b.right, b.bottom)
                 WindowInsets.CONSUMED
             }

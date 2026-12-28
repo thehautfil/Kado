@@ -1,0 +1,3 @@
+* Choose who to export: everyone, a contact group or a few people
+* Edit, share or remove a birthday from the app
+* Works on Android 12

@@ -93,9 +93,9 @@
     <string name="ecriture_refusee">Sans cette autorisation, Kado ne peut pas écrire dans tes contacts.</string>
 
     <string name="exporter">Exporter</string>
-    <string name="exporter_aide">La sauvegarde contient les fiches complètes des personnes qui ont un anniversaire. Pour la restaurer, ouvre le fichier avec l’app Contacts.</string>
+    <string name="exporter_aide">Exporte tout le monde, un groupe comme la famille, ou seulement quelques personnes.</string>
     <string name="sauvegarder">Sauvegarder dans un fichier</string>
-    <string name="partager_aide">Le partage ne contient que les noms et les dates, sans numéro ni adresse.</string>
+    <string name="partager_aide">Seulement les noms et les dates, sans numéro ni adresse</string>
     <string name="partager">Partager les dates</string>
     <string name="sauvegarde_ratee">La sauvegarde a échoué.</string>
     <plurals name="sauvegarde_ok">
@@ -103,4 +103,23 @@
         <item quantity="many">%d contacts sauvegardés.</item>
         <item quantity="other">%d contacts sauvegardés.</item>
     </plurals>
+
+    <string name="prochains_aide">Touche une personne pour modifier, partager ou retirer sa date.</string>
+    <string name="modifier">Modifier l’anniversaire</string>
+    <string name="partager_date">Partager cette date</string>
+    <string name="voir_fiche">Ouvrir la fiche du contact</string>
+    <string name="retirer">Retirer l’anniversaire</string>
+    <string name="retirer_titre">Retirer cet anniversaire\u00a0?</string>
+    <string name="retirer_message">La date sera retirée de la fiche de %1$s. Le contact reste.</string>
+    <string name="retirer_oui">Retirer</string>
+    <string name="retire">Anniversaire de %1$s retiré.</string>
+    <string name="lecture_seule">Cette date vient d’une app qui n’autorise pas les modifications. Change-la là-bas.</string>
+    <string name="exporter_choisir">Choisir qui exporter</string>
+    <string name="exporter_titre">Qui exporter\u00a0?</string>
+    <string name="tous">Tout le monde (%1$d)</string>
+    <string name="groupes">Groupes</string>
+    <string name="groupe">%1$s (%2$d)</string>
+    <string name="personnes">Personnes</string>
+    <string name="personne_choisie">Choisis au moins une personne.</string>
+    <string name="sauvegarder_aide">Fiches complètes, à rouvrir avec l’app Contacts</string>
 </resources>

@@ -14,11 +14,11 @@ Android widgets that show the next birthdays in your contacts, presented by Kado
 - Dates come from the phone’s contacts, whichever account they belong to (Google, CardDAV through DAVx⁵…).
 - Birthdays you add are saved to your contacts, so they sync like everything else.
 - The app has no Internet permission: it cannot send your contacts anywhere.
-- English and French. Android 13 or later.
+- English and French. Android 12 or later.
 
 ## Download
 
-Get the signed APK from the [releases page](https://gitlab.com/thehautfil/kado/-/releases). Requires Android 13 or later. Kado does not update itself: install new versions over the old one.
+Get the signed APK from the [releases page](https://gitlab.com/thehautfil/kado/-/releases). Requires Android 12 or later. Kado does not update itself: install new versions over the old one.
 
 ## Build
 
@@ -42,7 +42,7 @@ Names and comments are in French.
 | `Export.kt` | vCard backup and sharing |
 | `Dessin.kt` | drawing the widgets, depending on their size |
 | `Widgets.kt` | the three widgets and their updates |
-| `MainActivity.kt`, `AjoutActivity.kt` | main screen and birthday form |
+| `MainActivity.kt`, `AjoutActivity.kt`, `ExportActivity.kt` | main screen, birthday form, export |
 | `Ecran.kt` | layout shared by the screens |
 
 English texts are in `app/src/main/res/values/strings.xml`, French ones in `values-fr`. Translations are welcome.

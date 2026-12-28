@@ -23,6 +23,7 @@ data class Personne(
     val naissance: Naissance,
     val contact: String? = null,
     val photo: String? = null,
+    val groupes: Set<String> = emptySet(),
 )
 
 /** [jours] vaut -1 pour un anniversaire fêté hier. */
@@ -90,8 +91,19 @@ object Anniversaires {
     fun sansDoublons(personnes: List<Personne>): List<Personne> =
         personnes.groupBy { it.nom.trim().lowercase() to it.naissance.jour }.values.flatMap { fiches ->
             val datees = fiches.filter { it.naissance.annee != null }.distinctBy { it.naissance.annee }
-            datees.ifEmpty { listOf(fiches.first()) }
+            datees.ifEmpty { listOf(fiches.first()) }.map { p ->
+                p.copy(groupes = fiches.filter { it.naissance.annee == null || it.naissance.annee == p.naissance.annee }.flatMap { it.groupes }.toSet())
+            }
         }
+
+    /** Contacts de chaque groupe, par ordre alphabétique ; deux comptes peuvent avoir chacun leur « Famille ». */
+    fun parGroupe(personnes: List<Personne>): Map<String, Set<String>> {
+        val groupes = sortedMapOf<String, Pair<String, MutableSet<String>>>()
+        personnes.forEach { p ->
+            p.groupes.forEach { g -> groupes.getOrPut(g.trim().lowercase()) { g.trim() to mutableSetOf() }.second.addAll(listOfNotNull(p.contact)) }
+        }
+        return groupes.values.filter { it.second.isNotEmpty() }.associate { it }
+    }
 
     /** « Hier » ne passe devant que si rien n'est prévu aujourd'hui ni demain. */
     fun planning(personnes: List<Personne>, aujourdhui: LocalDate): Planning? {

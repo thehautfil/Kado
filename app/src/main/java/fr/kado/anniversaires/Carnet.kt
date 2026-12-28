@@ -2,11 +2,13 @@ package fr.kado.anniversaires
 
 import android.accounts.AccountManager
 import android.content.ContentProviderOperation
+import android.content.ContentProviderOperation.newDelete
 import android.content.ContentProviderOperation.newInsert
 import android.content.ContentProviderOperation.newUpdate
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Event
@@ -86,16 +88,32 @@ class Carnet(private val c: Context) {
 
     fun dateActuelle(f: Fiche): String? = dates(f).firstOrNull()?.texte
 
+    /** La fiche touchée dans la liste, même si une synchronisation l'a déplacée entre-temps. */
+    fun fiche(contact: Uri): Fiche? = Fiches.lookupContact(r, contact)?.let { uri ->
+        r.query(uri, arrayOf(Fiches._ID, Fiches.DISPLAY_NAME_PRIMARY), null, null, null)?.use { if (it.moveToFirst()) Fiche(it.getLong(0), it.getString(1).orEmpty()) else null }
+    }
+
+    private fun datesModifiables(f: Fiche): List<Date> {
+        val modifiables = sources(f).filterValues(::modifiable).keys
+        return dates(f).filter { it.source in modifiables }
+    }
+
+    /** Faux quand la date vient seulement d'une app en lecture seule. */
+    fun peutModifier(f: Fiche) = datesModifiables(f).isNotEmpty()
+
+    fun modifier(f: Fiche, date: String) =
+        appliquer(datesModifiables(f).map { newUpdate(ContentUris.withAppendedId(Data.CONTENT_URI, it.ligne)).withValue(Event.START_DATE, date).build() })
+
+    /** Retire la date et garde le contact. */
+    fun retirer(f: Fiche) = appliquer(datesModifiables(f).map { newDelete(ContentUris.withAppendedId(Data.CONTENT_URI, it.ligne)).build() })
+
     fun creer(nom: String, date: String, compte: Compte) = appliquer(nouvelle(nom, date, compte))
 
     /** Complète une fiche, ou remplace sa date. [secours] ne sert que si elle est en lecture seule (WhatsApp…). */
     fun completer(f: Fiche, date: String, secours: Compte) {
         val sources = sources(f)
         val modifiables = sources.filterValues(::modifiable).keys
-        val existantes = dates(f).filter { it.source in modifiables }
-        if (existantes.isNotEmpty()) {
-            return appliquer(existantes.map { newUpdate(ContentUris.withAppendedId(Data.CONTENT_URI, it.ligne)).withValue(Event.START_DATE, date).build() })
-        }
+        if (peutModifier(f)) return modifier(f, date)
         modifiables.firstOrNull()?.let { return appliquer(listOf(evenement(date).withValue(Data.RAW_CONTACT_ID, it).build())) }
 
         appliquer(nouvelle(f.nom, date, secours) + sources.keys.map { id ->
