@@ -18,7 +18,6 @@ import android.widget.Spinner
 import java.time.LocalDate
 import java.time.Month
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.concurrent.thread
 
 /** Ajoute un anniversaire aux contacts : complète la fiche si la personne existe déjà, sinon en crée une. */
@@ -46,7 +45,7 @@ class AjoutActivity : Ecran() {
         page.addView(aide, marge(4))
 
         jour = nombre()
-        mois = Spinner(this).apply { adapter = liste(Month.entries.map { it.getDisplayName(TextStyle.FULL, Locale.FRENCH) }); setSelection(LocalDate.now().monthValue - 1) }
+        mois = Spinner(this).apply { adapter = liste(Month.entries.map { it.getDisplayName(TextStyle.FULL, Dessin.langue(context)) }); setSelection(LocalDate.now().monthValue - 1) }
         annee = nombre().apply { hint = getString(R.string.facultatif) }
         page.addView(LinearLayout(this).apply {
             listOf(Triple(R.string.jour, jour, 1f), Triple(R.string.mois, mois, 2f), Triple(R.string.annee, annee, 1.6f)).forEach { (titre, vue, poids) ->
@@ -143,7 +142,7 @@ class AjoutActivity : Ecran() {
     }
 
     private fun lisible(date: String) = Anniversaires.lire(date)?.let { n ->
-        listOfNotNull(Dessin.date(n.jour.atYear(2000)), n.annee?.toString()).joinToString(" ")
+        listOfNotNull(Dessin.date(this, n.jour.atYear(2000)), n.annee?.toString()).joinToString(" ")
     } ?: date
 
     private fun ecrire(carnet: Carnet, qui: String, fiche: Carnet.Fiche?, date: String, cible: Carnet.Compte) = thread {

@@ -127,13 +127,14 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         val nombre = e.jours.toString()
         val gros = pinceau(22f, 900, ENCRE)
         val unite = pinceau(13f, 800, ENCRE)
-        val lu = unite.measureText(" j")
+        val j = " " + c.getString(R.string.j_court)
+        val lu = unite.measureText(j)
         val ln = gros.measureText(nombre)
         drawText(nombre, l - 18 - lu - ln, cy + 7, gros)
-        drawText(" j", l - 18 - lu, cy + 7, unite)
+        drawText(j, l - 18 - lu, cy + 7, unite)
         val large = l - 18 - lu - ln - 10 - 68
         val nom = mesure(e.personne.nom, large, 16f, 800, 1)
-        val detail = mesure(listOfNotNull(age(e), date(e.date)).joinToString(", "), large, 13f, 700, 1, ENCRE_DOUCE)
+        val detail = mesure(listOfNotNull(age(e), date(c, e.date)).joinToString(", "), large, 13f, 700, 1, ENCRE_DOUCE)
         val top = cy - (nom.height + detail.height) / 2f
         dessine(nom, 68f, top)
         dessine(detail, 68f, top + nom.height)
@@ -211,14 +212,18 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         }
         val titre = when (p.humeur) {
             Humeur.TRISTE -> c.getString(R.string.hier)
-            Humeur.FETE -> age?.let { c.getString(R.string.ans_fete, it) } ?: c.getString(R.string.aujourdhui)
+            Humeur.FETE -> when (tete.age.takeIf { age != null }) {
+                null -> c.getString(R.string.aujourdhui)
+                1 -> c.getString(R.string.un_an_fete)
+                else -> c.getString(R.string.ans_fete, tete.age)
+            }
             Humeur.PANIQUE -> c.getString(R.string.demain)
             else -> ""
         }
         val detail = when {
             p.humeur == Humeur.FETE -> null
             age != null -> age
-            p.jours > 1 -> date(tete.date)
+            p.jours > 1 -> date(c, tete.date)
             else -> null
         }
         return Contenu(
@@ -249,8 +254,9 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
             Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(police).build()).setSystemFallback("sans-serif").build()
         }
 
-        fun date(d: LocalDate): String =
-            if (d.dayOfMonth == 1) "1er\u00a0" + DateTimeFormatter.ofPattern("MMMM", Locale.FRENCH).format(d)
-            else DateTimeFormatter.ofPattern("d\u00a0MMMM", Locale.FRENCH).format(d)
+        fun langue(c: Context): Locale = Locale.forLanguageTag(c.getString(R.string.langue))
+
+        fun date(c: Context, d: LocalDate): String =
+            DateTimeFormatter.ofPattern(c.getString(if (d.dayOfMonth == 1) R.string.format_premier else R.string.format_date), langue(c)).format(d)
     }
 }

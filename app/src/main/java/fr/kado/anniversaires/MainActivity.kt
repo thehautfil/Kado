@@ -109,12 +109,12 @@ class MainActivity : Ecran() {
     private fun personne(e: Echeance) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(56)
-        val detail = listOfNotNull(e.age?.let { getString(if (it == 1) R.string.un_an else R.string.ans, it) }, Dessin.date(e.date)).joinToString(", ")
+        val detail = listOfNotNull(e.age?.let { getString(if (it == 1) R.string.un_an else R.string.ans, it) }, Dessin.date(context, e.date)).joinToString(", ")
         addView(colonne().apply {
             addView(ligne(e.personne.nom, 17f, 800, texte))
             addView(ligne(detail, 14f, 600, doux))
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        addView(ligne(if (e.jours == 0) getString(R.string.jour_j) else "${e.jours} j", 20f, 900, texte))
+        addView(ligne(if (e.jours == 0) getString(R.string.jour_j) else "${e.jours} ${getString(R.string.j_court)}", 20f, 900, texte))
         e.personne.contact?.let { uri ->
             setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) } }
         }

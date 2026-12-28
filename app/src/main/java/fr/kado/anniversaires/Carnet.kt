@@ -34,7 +34,7 @@ class Carnet(private val c: Context) {
         val service = AccountManager.get(c).authenticatorTypes.firstOrNull { it.type == compte.type }?.let {
             runCatching { c.packageManager.getResourcesForApplication(it.packageName).getString(it.labelId) }.getOrNull()
         }
-        return listOfNotNull(service, compte.nom).joinToString("\u00a0: ")
+        return if (service == null) compte.nom.orEmpty() else c.getString(R.string.compte, service, compte.nom.orEmpty())
     }
 
     private fun modifiable(compte: Compte) = estLocal(compte) || compte.type in synchronises
