@@ -6,7 +6,7 @@ Asleep when nothing is coming up, judgmental a few weeks before, starry-eyed in 
 
 * Three resizable sizes: small, wide and large
 * An arrow to look at the next birthdays
-* On the day, tap the widget to open the person’s contact card
+* On the day, tap the small or wide widget to open the person’s contact card
 
 <b>Your contacts, nothing else</b>
 

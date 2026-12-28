@@ -6,7 +6,7 @@ Il dort quand rien n’est prévu, te juge quelques semaines avant, a des étoil
 
 * Trois tailles redimensionnables : petit, large et grand
 * Une flèche pour voir les anniversaires suivants
-* Le jour J, touche le widget pour ouvrir la fiche de la personne
+* Le jour J, touche le petit ou le large widget pour ouvrir la fiche de la personne
 
 <b>Tes contacts, rien d’autre</b>
 

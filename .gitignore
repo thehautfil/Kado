@@ -3,6 +3,9 @@ SERVEUR*.md
 ROADMAP.md
 prive/
 
+# Maquettes : gardées en local
+maquettes/
+
 # Secrets et signature de l'app
 .env
 .env.*

@@ -117,7 +117,7 @@ object Widgets {
                     val clic = Intent(c, FlecheReceiver::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, idFleche)
                     setOnClickPendingIntent(R.id.fleche, PendingIntent.getBroadcast(c, idFleche, clic, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 }
-                setOnClickPendingIntent(android.R.id.background, clic(c, etat))
+                setOnClickPendingIntent(android.R.id.background, clic(c, etat, dessin.estGrand(t.width, t.height)))
             }
         })
     }
@@ -136,9 +136,9 @@ object Widgets {
             .firstOrNull { it.isNotEmpty() } ?: listOf(defaut)
     }
 
-    /** Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne ; sinon, l'app. */
-    private fun clic(c: Context, etat: Etat): PendingIntent {
-        val fiche = (etat as? Etat.Pret)?.planning?.takeIf { it.jours <= 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
+    /** Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app. */
+    private fun clic(c: Context, etat: Etat, liste: Boolean): PendingIntent {
+        val fiche = (etat as? Etat.Pret)?.planning?.takeIf { !liste && it.jours <= 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
         val intent = if (fiche != null) Intent(Intent.ACTION_VIEW, Uri.parse(fiche)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         else Intent(c, MainActivity::class.java)
         return PendingIntent.getActivity(c, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

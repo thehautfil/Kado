@@ -30,7 +30,7 @@ L'APK se trouve ensuite dans `app/build/outputs/apk/debug/`.
 | `MainActivity.kt`, `AjoutActivity.kt` | l'écran principal et la saisie d'un anniversaire |
 | `Ecran.kt` | mise en page commune aux écrans |
 
-Les dessins viennent de `maquettes/kado-v4.html`. Après une retouche : `node outils/export-kado.mjs`.
+Les dessins sont dans `app/src/main/res/drawable-nodpi`. Les scripts du dossier `outils` les exportent depuis des maquettes qui ne font pas partie de ce dépôt.
 
 ## Licence
 

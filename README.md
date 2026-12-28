@@ -43,7 +43,7 @@ Names and comments are in French.
 
 English texts are in `app/src/main/res/values/strings.xml`, French ones in `values-fr`. Translations are welcome.
 
-The drawings come from `maquettes/kado-v4.html`. After editing it, run `node outils/export-kado.mjs` (needs ImageMagick).
+The drawings are in `app/src/main/res/drawable-nodpi`. The scripts in `outils` export them from mockups that are not part of this repository.
 
 ## License
 

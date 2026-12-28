@@ -68,7 +68,8 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     /** Écart entre le bas du widget et la flèche, qui reste dans la partie colorée. */
     fun basFleche(l: Float, h: Float) = if (estGrand(l, h)) h - hautListe(h) else 0f
 
-    private fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat is Etat.Pret && etat.planning.suite.isNotEmpty()
+    /** Vrai quand la liste des anniversaires suivants est affichée. */
+    fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat is Etat.Pret && etat.planning.suite.isNotEmpty()
     private fun hautListe(h: Float) = maxOf(h * .54f, h - 6 * 56f)
 
     private fun Canvas.petit(l: Float, h: Float) {
