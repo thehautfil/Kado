@@ -7,6 +7,7 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -25,10 +26,27 @@ sealed interface Etat {
     data object Vide : Etat
     data class Pret(val planning: Planning) : Etat
 
+    /** L'anniversaire de l'utilisateur : le jour même si [fete], sinon la veille. */
+    data class Moi(val fete: Boolean, val age: Int?, val aussi: List<String>, val proches: List<Echeance>) : Etat
+
+    /** Anniversaires listés sous Kado dans le grand widget. */
+    val suite: List<Echeance>
+        get() = when (this) {
+            is Pret -> planning.suite
+            is Moi -> proches
+            else -> emptyList()
+        }
+
     companion object {
-        fun actuel(c: Context, jour: LocalDate = LocalDate.now()): Etat =
-            if (!Contacts.autorise(c)) SansPermission
-            else Anniversaires.planning(Contacts.lire(c).personnes, jour)?.let(::Pret) ?: Vide
+        /** Une page par anniversaire ; la première est celle qu'on affiche d'office. */
+        fun pages(c: Context, personnes: List<Personne>?, jour: LocalDate = LocalDate.now()): List<Etat> {
+            val moi = fr.kado.anniversaires.Moi
+            val pages = moi.ajouter(c, Anniversaires.pages(moi.sansMoi(c, personnes.orEmpty()), jour), jour)
+            return when {
+                personnes == null -> pages.filter { it is Moi && it.fete } + SansPermission
+                else -> pages.ifEmpty { listOf(Vide) }
+            }
+        }
     }
 }
 
@@ -49,15 +67,23 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     private val bord = if (contenu.kado in listOf(R.drawable.kado_fete, R.drawable.kado_couronne)) -14 else 14
 
     val description: String
-        get() = with(contenu) { listOfNotNull(nombre?.let { "$it ${c.getString(R.string.jours)}" } ?: titre, long.ifEmpty { null }, message).joinToString(". ") }
+        get() = with(contenu) { listOfNotNull(nombre?.let { "$it ${c.getString(R.string.jours)}" } ?: titre, long.ifEmpty { null }, message.ifEmpty { null }).joinToString(". ").replace('\n', ' ') }
 
-    fun image(l: Float, h: Float, densite: Float): Bitmap {
+    /** Le texte sous le titre, une information par ligne pour l'anniversaire de l'utilisateur. */
+    val details get() = contenu.long
+
+    /** Images à faire tourner par-dessus le dessin, si Kado est animé. */
+    val animation: List<Int> = (etat as? Etat.Moi)?.let { if (it.fete) FETE else SECRET }.orEmpty()
+
+    /** Avec [anime], Kado n'est pas dessiné quand [animation] prend sa place, dans [cadre]. */
+    fun image(l: Float, h: Float, densite: Float, anime: Boolean = false): Bitmap {
         val b = Bitmap.createBitmap((l * densite).toInt().coerceAtLeast(1), (h * densite).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         Canvas(b).apply {
             scale(densite, densite)
             drawColor(contenu.fond)
             when {
-                estGrand(l, h) -> grand(l, h, (etat as Etat.Pret).planning.suite)
+                etat is Etat.Moi -> moi(etat, l, h, anime)
+                estGrand(l, h) -> grand(l, h, etat.suite)
                 l >= 240 -> large(l, h)
                 else -> petit(l, h)
             }
@@ -69,7 +95,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     fun basFleche(l: Float, h: Float) = if (estGrand(l, h)) h - hautListe(h) else 0f
 
     /** Vrai quand la liste des anniversaires suivants est affichée. */
-    fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat is Etat.Pret && etat.planning.suite.isNotEmpty()
+    fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat.suite.isNotEmpty()
     private fun hautListe(h: Float) = maxOf(h * .54f, h - 6 * 56f)
 
     private fun Canvas.petit(l: Float, h: Float) {
@@ -104,10 +130,49 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         val place = ((haut - y - 4 - (if (fleche) 50 else 6)) / 19).toInt()
         phrase(20f, y + 4, large, minOf(place, 3))
 
+        liste(l, h, haut, suite)
+    }
+
+    private fun Canvas.liste(l: Float, h: Float, haut: Float, suite: List<Echeance>) {
         drawRoundRect(RectF(0f, haut, l, h + 40), 26f, 26f, Paint(1).apply { color = BLANC })
         val lignes = minOf(((h - haut - 8) / 50).toInt().coerceAtLeast(1), suite.size)
         val pas = minOf((h - haut - 8) / lignes, 62f)
         suite.take(lignes).forEachIndexed { i, e -> ligne(e, haut + 4 + pas * i, pas, l, PASTELS[i % PASTELS.size]) }
+    }
+
+    /** Place de l'animation : les images couvrent x -50..345 et y -90..258 dans le repère de Kado. */
+    fun cadre(l: Float, h: Float): RectF {
+        val moi = etat as Etat.Moi
+        val bas = if (estGrand(l, h)) hautListe(h) else h
+        val petit = l < 240
+        val u = when {
+            petit -> minOf((bas - (if (!moi.fete) 28 else if (moi.aussi.isEmpty()) 52 else 72)) / (if (moi.fete) 340 else 285), l * .0029f)
+            moi.fete -> minOf(bas / 342, l * .00165f)
+            else -> minOf(bas * .00365f, l * .00185f)
+        }
+        val x = l - 300 * u + (if (moi.fete) -8 else 10)
+        return RectF(x - 50 * u, bas - 258 * u - 90 * u, x + 345 * u, bas)
+    }
+
+    private fun Canvas.moi(moi: Etat.Moi, l: Float, h: Float, anime: Boolean) {
+        val petit = l < 240
+        val place = cadre(l, h)
+        val u = place.width() / 395
+        if (moi.fete) rayons(place.left + 200 * u, place.bottom - 100 * u, l + h, 0f)
+        if (!anime) {
+            val b = BitmapFactory.decodeResource(c.resources, animation[0], BitmapFactory.Options().apply { inScaled = false })
+            drawBitmap(b, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        val gauche = if (petit) 15f else 20f
+        val large = if (petit) l - 26 else place.left + (if (moi.fete) 92 else 60) * u - gauche
+        var y = if (petit) 11f else 15f
+        val taille = contenu.titre.lines().minOf { reduit(it, large, if (petit) 18f else 24f) }
+        y += texte(contenu.titre, gauche, y, large, taille, 900, contenu.encre, 2) + 4
+        if (moi.fete) {
+            val details = if (petit) contenu.court else contenu.long
+            texte(details, gauche, y, large, 16f, 800, contenu.encre, 2)
+        } else if (!petit) phrase(gauche, y, large, 3)
+        if (estGrand(l, h)) liste(l, h, hautListe(h), moi.proches)
     }
 
     private fun Canvas.ligne(e: Echeance, y: Float, pas: Float, l: Float, couleur: Int) {
@@ -192,6 +257,12 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     private fun age(e: Echeance) = e.age?.let { if (it == 1) c.getString(R.string.un_an) else c.getString(R.string.ans, it) }
 
     private fun contenu(): Contenu {
+        if (etat is Etat.Moi) {
+            if (!etat.fete) return Contenu(FOND_SECRET, ENCRE, 0, null, c.getString(R.string.chut), c.getString(R.string.chut_message), "", "")
+            val aussi = etat.aussi.takeIf { it.isNotEmpty() }?.let { c.getString(R.string.et_aussi, liste(it.map(::prenom))) }
+            val age = etat.age?.let { if (it == 1) c.getString(R.string.un_an) else c.getString(R.string.ans, it) }
+            return Contenu(FOND_FETE, ENCRE, 0, null, c.getString(R.string.bon_anniversaire), "", aussi.orEmpty(), listOfNotNull(age, aussi).joinToString("\n"))
+        }
         if (etat !is Etat.Pret) {
             val permission = etat == Etat.SansPermission
             return Contenu(
@@ -204,12 +275,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         val tete = p.vedettes.first()
         val age = age(tete).takeIf { p.vedettes.size == 1 }
         val noms = p.vedettes.map { it.personne.nom }
-        val prenoms = noms.map { it.substringBefore(' ') }
-        fun liste(l: List<String>) = when (l.size) {
-            1 -> l[0]
-            2 -> c.getString(R.string.et, l[0], l[1])
-            else -> c.getString(R.string.et_autres, l[0], l[1], l.size - 2)
-        }
+        val prenoms = noms.map(::prenom)
         val (fond, kado, messages) = when (p.humeur) {
             Humeur.ENDORMI -> Triple(0xFF2A1F6B, R.drawable.kado_endormi, R.array.messages_endormi)
             Humeur.JUGE -> Triple(0xFF74E0C4, costume(), R.array.messages_juge)
@@ -241,6 +307,14 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         )
     }
 
+    private fun prenom(nom: String) = nom.substringBefore(' ')
+
+    private fun liste(l: List<String>) = when (l.size) {
+        1 -> l[0]
+        2 -> c.getString(R.string.et, l[0], l[1])
+        else -> c.getString(R.string.et_autres, l[0], l[1], l.size - 2)
+    }
+
     /** Entre 8 et 30 jours avant, Kado s'habille selon la saison. */
     private fun costume() = when {
         jour.monthValue == 12 -> R.drawable.kado_noel
@@ -252,6 +326,26 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     companion object {
         const val BLANC = -1
         val ENCRE = 0xFF2B1650.toInt()
+        const val FOND_SECRET = 0xFFFFC7A8.toInt()
+        const val FOND_FETE = 0xFFFF6F86.toInt()
+        private val FETE = listOf(
+            R.drawable.moi_fete_0, R.drawable.moi_fete_1, R.drawable.moi_fete_2, R.drawable.moi_fete_3,
+            R.drawable.moi_fete_4, R.drawable.moi_fete_5, R.drawable.moi_fete_6, R.drawable.moi_fete_7,
+        )
+        private val SECRET = listOf(
+            R.drawable.moi_secret_0, R.drawable.moi_secret_1, R.drawable.moi_secret_2, R.drawable.moi_secret_3,
+            R.drawable.moi_secret_4, R.drawable.moi_secret_5, R.drawable.moi_secret_6, R.drawable.moi_secret_7,
+        )
+
+        /** Rayons plats autour d'un point, tournés de [angle] degrés. */
+        fun Canvas.rayons(x: Float, y: Float, longueur: Float, angle: Float) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF8A9B.toInt() }
+            val rayon = Path().apply { lineTo(longueur, -longueur * .13f); lineTo(longueur, longueur * .13f); close() }
+            save(); translate(x, y); rotate(angle)
+            repeat(12) { drawPath(rayon, p); rotate(30f) }
+            restore()
+        }
+
         private val ENCRE_DOUCE = 0xFF6B5C85.toInt()
         private val PASTELS = listOf(0xFF74E0C4, 0xFFC9B0FF, 0xFFFFB3CF, 0xFFFFD27A, 0xFF9ADCFF).map { it.toInt() }
         private val polices = java.util.concurrent.ConcurrentHashMap<Int, Typeface>()

@@ -124,4 +124,22 @@
     <string name="personnes">People</string>
     <string name="personne_choisie">Choose at least one person.</string>
     <string name="sauvegarder_aide">Full contact cards, to be reopened with the Contacts app</string>
+
+    <string name="moi_section">What about you?</string>
+    <string name="moi_aide">Tell me when your birthday is. I can keep a secret.</string>
+    <string name="moi_ajouter">Add my date</string>
+    <string name="moi_modifier">Change my date</string>
+    <string name="moi_titre">My birthday</string>
+    <string name="moi_explication">Your date stays in Kado and never goes to your contacts. You will need to enter it again on a new phone.</string>
+    <string name="moi_retirer">Remove my date</string>
+    <string name="moi_retire">Your date is removed.</string>
+    <string name="moi_note">Got it. Act like nothing happened.</string>
+    <string name="moi_fiche">Someone in your contacts has the same date. Is it you?</string>
+    <string name="moi_aucun">No, that’s not me</string>
+    <string name="chut">Shh…</string>
+    <string name="chut_message">Me? I’m not planning anything.</string>
+    <string name="touche_doucement">Tap me, but gently.</string>
+    <string name="oh_oh">Uh-oh…</string>
+    <string name="bon_anniversaire">Happy\nbirthday!</string>
+    <string name="et_aussi">Also %s</string>
 </resources>

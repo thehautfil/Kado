@@ -1,0 +1,2 @@
+* Donne ta date d’anniversaire à Kado : elle reste dans l’app, sans passer par tes contacts
+* Le jour J, Kado te fait la fête dans le widget, et en grand si tu le touches

@@ -1,0 +1,2 @@
+* Tell Kado when your birthday is: it stays in the app and never goes to your contacts
+* On the day, Kado celebrates in the widget, and full screen if you tap it

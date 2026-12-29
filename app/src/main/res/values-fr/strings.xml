@@ -122,4 +122,22 @@
     <string name="personnes">Personnes</string>
     <string name="personne_choisie">Choisis au moins une personne.</string>
     <string name="sauvegarder_aide">Fiches complètes, à rouvrir avec l’app Contacts</string>
+
+    <string name="moi_section">Et toi ?</string>
+    <string name="moi_aide">Dis-moi quand c’est ton anniversaire. Je saurai garder le secret.</string>
+    <string name="moi_ajouter">Ajouter ma date</string>
+    <string name="moi_modifier">Modifier ma date</string>
+    <string name="moi_titre">Mon anniversaire</string>
+    <string name="moi_explication">Ta date reste dans Kado, sans aller dans tes contacts. Il faudra la redonner si tu changes de téléphone.</string>
+    <string name="moi_retirer">Retirer ma date</string>
+    <string name="moi_retire">Ta date est retirée.</string>
+    <string name="moi_note">C’est noté. Fais comme si de rien n’était.</string>
+    <string name="moi_fiche">Quelqu’un a la même date dans tes contacts. C’est toi ?</string>
+    <string name="moi_aucun">Non, ce n’est pas moi</string>
+    <string name="chut">Chut…</string>
+    <string name="chut_message">Moi ? Je ne prépare rien.</string>
+    <string name="touche_doucement">Touche-moi, mais doucement.</string>
+    <string name="oh_oh">Oh oh…</string>
+    <string name="bon_anniversaire">Bon\nanniversaire\u00a0!</string>
+    <string name="et_aussi">Et aussi %s</string>
 </resources>

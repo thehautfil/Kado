@@ -29,6 +29,8 @@
 
         <activity android:name=".AjoutActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ExportActivity" android:exported="false" />
+        <activity android:name=".MoiActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".FeteActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <provider
             android:name=".PartageProvider"
             android:authorities="${applicationId}.partage"

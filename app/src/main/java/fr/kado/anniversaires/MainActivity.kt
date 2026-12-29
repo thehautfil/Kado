@@ -30,9 +30,9 @@ class MainActivity : Ecran() {
         super.onResume()
         thread {
             val lecture = if (Contacts.autorise(this)) Contacts.lire(this) else null
-            val planning = lecture?.let { Anniversaires.planning(it.personnes, LocalDate.now()) }
-            val etat = if (lecture == null) Etat.SansPermission else planning?.let(Etat::Pret) ?: Etat.Vide
-            runOnUiThread { if (!isDestroyed) afficher(etat, lecture) }
+            val etats = Etat.pages(this, lecture?.personnes)
+            val planning = lecture?.let { Anniversaires.planning(Moi.sansMoi(this, it.personnes), LocalDate.now()) }
+            runOnUiThread { if (!isDestroyed) afficher(etats.first(), planning, lecture) }
             Widgets.rafraichir(applicationContext)
         }
     }
@@ -45,18 +45,19 @@ class MainActivity : Ecran() {
         }
     }
 
-    private fun afficher(etat: Etat, lecture: Contacts.Lecture?) {
+    private fun afficher(etat: Etat, planning: Planning?, lecture: Contacts.Lecture?) {
         page.removeAllViews()
         page.addView(apercu(Dessin(this, etat)).apply {
             if (etat == Etat.SansPermission) setOnClickListener { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 1) }
+            if (etat is Etat.Moi && etat.fete) setOnClickListener { startActivity(Intent(context, FeteActivity::class.java)) }
         })
-        if (etat == Etat.SansPermission) {
+        if (lecture == null) {
             page.addView(ligne(getString(R.string.permission_explication), 16f, 600, doux), marge(16))
             page.addView(bouton(getString(R.string.autoriser)) { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 1) }, marge(12))
         }
-        if (etat == Etat.Vide) page.addView(ligne(getString(R.string.aucun), 16f, 600, doux), marge(16))
+        if (lecture != null && planning == null) page.addView(ligne(getString(R.string.aucun), 16f, 600, doux), marge(16))
 
-        if (etat != Etat.SansPermission) {
+        if (lecture != null) {
             page.addView(bouton(getString(R.string.ajouter)) { startActivity(Intent(this, AjoutActivity::class.java)) }, marge(16))
         }
 
@@ -67,11 +68,16 @@ class MainActivity : Ecran() {
             section(R.string.illisibles)
             page.addView(ligne(it.joinToString("\n"), 16f, 600, doux), marge(8))
         }
-        (etat as? Etat.Pret)?.planning?.let { p ->
+        planning?.let { p ->
             section(R.string.prochains)
             page.addView(ligne(getString(R.string.prochains_aide), 16f, 600, doux), marge(8))
             (p.vedettes.filter { it.jours >= 0 } + p.suite).forEach { page.addView(personne(it), marge(4)) }
         }
+        section(R.string.moi_section)
+        val moi = Moi.naissance(this)
+        page.addView(ligne(if (moi == null) getString(R.string.moi_aide) else Dessin.date(this, moi.prochaine(LocalDate.now())), 16f, 600, doux), marge(8))
+        page.addView(bouton(getString(if (moi == null) R.string.moi_ajouter else R.string.moi_modifier)) { startActivity(Intent(this, MoiActivity::class.java)) }, marge(12))
+
         if (lecture?.personnes?.isNotEmpty() == true) {
             section(R.string.exporter)
             page.addView(ligne(getString(R.string.exporter_aide), 16f, 600, doux), marge(8))

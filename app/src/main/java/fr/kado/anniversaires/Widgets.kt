@@ -15,6 +15,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -61,6 +62,7 @@ private fun BroadcastReceiver.enFond(action: () -> Unit) {
 
 object Widgets {
     private const val PAGES = "pages"
+    private val IMAGES = listOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4, R.id.k5, R.id.k6, R.id.k7)
     val TOUS = listOf(
         PetitWidget::class.java to SizeF(160f, 160f),
         LargeWidget::class.java to SizeF(340f, 160f),
@@ -79,9 +81,7 @@ object Widgets {
         programmer(c)
     }
 
-    private fun etats(c: Context): List<Etat> =
-        if (!Contacts.autorise(c)) listOf(Etat.SansPermission)
-        else Anniversaires.pages(Contacts.lire(c).personnes, LocalDate.now()).map(Etat::Pret).ifEmpty { listOf(Etat.Vide) }
+    private fun etats(c: Context): List<Etat> = Etat.pages(c, if (Contacts.autorise(c)) Contacts.lire(c).personnes else null)
 
     /** Fait glisser un widget vers l'anniversaire suivant ; il revient au premier après la dernière page ou quelques minutes. */
     @Synchronized
@@ -107,11 +107,12 @@ object Widgets {
         val surface = tailles.sumOf { it.width.toDouble() * it.height }
         val densite = minOf(ecran.density, sqrt(ecran.widthPixels.toDouble() * ecran.heightPixels / surface).toFloat())
         return RemoteViews(tailles.associateWith { t ->
-            RemoteViews(c.packageName, R.layout.widget).apply {
-                val image = if (face == 0) R.id.image else R.id.image2
-                setImageViewBitmap(image, dessin.image(t.width, t.height, densite))
+            val anime = dessin.animation.isNotEmpty()
+            RemoteViews(c.packageName, if (anime) R.layout.widget_moi else R.layout.widget).apply {
+                val image = if (anime || face == 0) R.id.image else R.id.image2
+                setImageViewBitmap(image, dessin.image(t.width, t.height, densite, anime))
                 setContentDescription(image, dessin.description)
-                setDisplayedChild(R.id.pages, face)
+                if (anime) animer(c, dessin, etat, t) else setDisplayedChild(R.id.pages, face)
                 setViewVisibility(R.id.fleche, if (idFleche == null) View.GONE else View.VISIBLE)
                 if (idFleche != null) {
                     setViewLayoutMargin(R.id.fleche, RemoteViews.MARGIN_BOTTOM, dessin.basFleche(t.width, t.height), TypedValue.COMPLEX_UNIT_DIP)
@@ -121,6 +122,19 @@ object Widgets {
                 setOnClickPendingIntent(android.R.id.background, clic(c, etat, dessin.estGrand(t.width, t.height)))
             }
         })
+    }
+
+    /** Kado tourne en boucle sur huit images ; il reste immobile si les animations sont coupées dans les réglages. */
+    private fun RemoteViews.animer(c: Context, dessin: Dessin, etat: Etat, t: SizeF) {
+        val place = dessin.cadre(t.width, t.height)
+        val dp = TypedValue.COMPLEX_UNIT_DIP
+        setViewLayoutWidth(R.id.animation, place.width(), dp)
+        setViewLayoutHeight(R.id.animation, place.height(), dp)
+        setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_RIGHT, t.width - place.right, dp)
+        setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_BOTTOM, t.height - place.bottom, dp)
+        dessin.animation.zip(IMAGES).forEach { (dessinee, vue) -> setImageViewResource(vue, dessinee) }
+        val calme = Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        setInt(R.id.animation, "setFlipInterval", if (calme) Int.MAX_VALUE else if ((etat as Etat.Moi).fete) 170 else 340)
     }
 
     /** Tous les lanceurs n'annoncent pas les tailles exactes ; à défaut, on les déduit des bornes portrait et paysage. */
@@ -137,11 +151,14 @@ object Widgets {
             .firstOrNull { it.isNotEmpty() } ?: listOf(defaut)
     }
 
-    /** Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app. */
+    /**
+     * Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app.
+     * Le jour de son propre anniversaire, l'utilisateur ouvre sa fête.
+     */
     private fun clic(c: Context, etat: Etat, liste: Boolean): PendingIntent {
         val fiche = (etat as? Etat.Pret)?.planning?.takeIf { !liste && it.jours <= 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
         val intent = if (fiche != null) Intent(Intent.ACTION_VIEW, Uri.parse(fiche)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        else Intent(c, MainActivity::class.java)
+        else Intent(c, if (etat is Etat.Moi && etat.fete) FeteActivity::class.java else MainActivity::class.java)
         return PendingIntent.getActivity(c, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

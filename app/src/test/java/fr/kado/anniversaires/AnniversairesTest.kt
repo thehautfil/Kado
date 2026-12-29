@@ -120,4 +120,16 @@ class AnniversairesTest {
     }
 
     @Test fun `aucun contact`() = assertNull(Anniversaires.planning(emptyList(), d("2026-01-01")))
+
+    @Test fun `mon anniversaire laisse passer les proches la veille seulement`() {
+        val jour = LocalDate.of(2026, 5, 13)
+        fun pages(vararg dates: String) = Anniversaires.pages(dates.map { Personne(it, Anniversaires.lire(it)!!) }, jour)
+        assertEquals(0, Anniversaires.placeDeMoi(emptyList(), 0))
+        assertEquals(0, Anniversaires.placeDeMoi(pages("--05-13"), 0))
+        assertEquals(0, Anniversaires.placeDeMoi(emptyList(), 1))
+        assertEquals(0, Anniversaires.placeDeMoi(pages("--05-15"), 1))
+        for (proche in listOf("--05-12", "--05-13", "--05-14")) assertEquals(1, Anniversaires.placeDeMoi(pages(proche, "--08-01"), 1))
+        assertEquals(null, Anniversaires.placeDeMoi(pages("--05-13"), 2))
+        assertEquals(null, Anniversaires.placeDeMoi(pages("--05-13"), 364))
+    }
 }

@@ -7,31 +7,21 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
-import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.View
-import android.view.ViewGroup
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import java.time.LocalDate
-import java.time.Month
-import java.time.format.TextStyle
 import kotlin.concurrent.thread
 
 /**
  * Ajoute un anniversaire aux contacts : complète la fiche si la personne existe déjà, sinon en crée une.
  * Avec l'adresse d'un contact, modifie, partage ou retire sa date.
  */
-class AjoutActivity : Ecran() {
+class AjoutActivity : Saisie() {
     private lateinit var nom: AutoCompleteTextView
-    private lateinit var jour: EditText
-    private lateinit var mois: Spinner
-    private lateinit var annee: EditText
     private lateinit var compte: Spinner
     private var fiches: Map<String, List<Carnet.Fiche>> = emptyMap()
     private var comptes: List<Carnet.Compte> = emptyList()
@@ -55,14 +45,7 @@ class AjoutActivity : Ecran() {
             page.addView(aide, marge(4))
         } else page.addView(titre, marge(12))
 
-        jour = nombre()
-        mois = Spinner(this).apply { adapter = liste(Month.entries.map { it.getDisplayName(TextStyle.FULL, Dessin.langue(context)) }); setSelection(LocalDate.now().monthValue - 1) }
-        annee = nombre().apply { hint = getString(R.string.facultatif) }
-        page.addView(LinearLayout(this).apply {
-            listOf(Triple(R.string.jour, jour, 1f), Triple(R.string.mois, mois, 2f), Triple(R.string.annee, annee, 1.6f)).forEach { (titre, vue, poids) ->
-                addView(colonne().apply { etiquette(this, titre, vue) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, poids).apply { marginEnd = dp(8) })
-            }
-        }, marge(20))
+        champsDate()
 
         compte = Spinner(this)
         val zoneCompte = colonne().apply { etiquette(this, R.string.enregistrer_dans, compte); visibility = View.GONE }
@@ -110,19 +93,13 @@ class AjoutActivity : Ecran() {
             if (fiche == null || date == null) return@runOnUiThread finish()
             modifiee = fiche
             titre.text = fiche.nom
-            if (remplir) {
-                jour.setText(date.jour.dayOfMonth.toString())
-                mois.setSelection(date.jour.monthValue - 1)
-                annee.setText(date.annee?.toString().orEmpty())
-            }
+            if (remplir) remplir(date)
             if (!permis) page.addView(ligne(getString(R.string.lecture_seule), 15f, 600, doux), marge(12))
             page.addView(lien(R.string.partager_date) { Export.partager(this, listOf(Personne(fiche.nom, date))) }, marge(20))
             page.addView(lien(R.string.voir_fiche) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, contact)) } }, marge(4))
             if (permis) page.addView(lien(R.string.retirer) { confirmerRetrait(carnet, fiche) }, marge(4))
         }
     }.let { }
-
-    private fun lien(titre: Int, action: () -> Unit) = bouton(getString(titre), action).apply { background = null; setTextColor(texte) }
 
     private fun confirmerRetrait(carnet: Carnet, fiche: Carnet.Fiche): Unit = avecAccord {
         android.app.AlertDialog.Builder(this).setTitle(R.string.retirer_titre).setMessage(getString(R.string.retirer_message, fiche.nom))
@@ -148,22 +125,7 @@ class AjoutActivity : Ecran() {
     private fun trouvees() = fiches[cle(nom.text.toString())].orEmpty()
     private fun choix(l: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, l)
 
-    /** Le texte de la liste fermée est dessiné ici : celui du modèle système est invisible chez Samsung. */
-    private fun liste(l: List<String>) = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, l) {
-        override fun getView(position: Int, vue: View?, parent: ViewGroup): View =
-            ligne(getItem(position).orEmpty(), 18f, 600, texte).apply { setPadding(dp(4), dp(12), 0, dp(12)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
-    }
-
-    private fun nombre() = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER }
-
     private fun champ(titre: Int, vue: View) = page.addView(colonne().apply { etiquette(this, titre, vue) }, marge(20))
-
-    private fun etiquette(dans: LinearLayout, titre: Int, vue: View) {
-        vue.id = View.generateViewId()
-        vue.minimumHeight = dp(52)
-        dans.addView(ligne(getString(titre), 14f, 800, doux).apply { labelFor = vue.id })
-        dans.addView(vue, marge(0))
-    }
 
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(code, noms, r)
@@ -175,11 +137,10 @@ class AjoutActivity : Ecran() {
         if (intent.data != null && fixe == null) return
         val qui = fixe?.nom ?: nom.text.toString().trim()
         val trouvees = if (fixe != null) listOf(fixe) else trouvees()
-        val texteAnnee = annee.text.toString()
-        val date = jour.text.toString().toIntOrNull()?.let { Anniversaires.ecrire(it, mois.selectedItemPosition + 1, texteAnnee.toIntOrNull(), LocalDate.now()) }
+        val date = dateSaisie()
         if (qui.isEmpty()) { nom.error = getString(R.string.nom_manquant); nom.requestFocus(); return }
         if (trouvees.size > 1) return message(getString(R.string.fiche_homonymes))
-        if (date == null) { jour.error = getString(R.string.date_invalide); jour.requestFocus(); return }
+        if (date == null) return signalerDate()
         if (checkSelfPermission(Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED) return avecAccord(::enregistrer)
         if (fixe != null) {
             thread {

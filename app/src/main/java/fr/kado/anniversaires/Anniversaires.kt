@@ -87,6 +87,16 @@ object Anniversaires {
         return listOf(premiere) + dates.map { (j, groupe) -> Planning(groupe, premiere.suite.filter { it.jours > j }) }
     }
 
+    /**
+     * Rang de l'anniversaire de l'utilisateur parmi les pages, [jours] avant celui-ci : premier le jour même ;
+     * la veille, il laisse passer un proche à fêter hier, aujourd'hui ou demain. Null les autres jours.
+     */
+    fun placeDeMoi(pages: List<Planning>, jours: Int): Int? = when (jours) {
+        0 -> 0
+        1 -> if (pages.isNotEmpty() && pages.first().jours <= 1) 1 else 0
+        else -> null
+    }
+
     /** Un même contact présent dans deux comptes n'apparaît qu'une fois ; la fiche avec l'année gagne. */
     fun sansDoublons(personnes: List<Personne>): List<Personne> =
         personnes.groupBy { it.nom.trim().lowercase() to it.naissance.jour }.values.flatMap { fiches ->

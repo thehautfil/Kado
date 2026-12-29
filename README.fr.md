@@ -44,6 +44,8 @@ L'APK se trouve ensuite dans `app/build/outputs/apk/debug/`.
 | `Export.kt` | sauvegarde et partage au format vCard |
 | `Dessin.kt` | dessin des widgets, selon leur taille |
 | `Widgets.kt` | les trois widgets et leur mise à jour |
+| `Moi.kt` | l'anniversaire de l'utilisateur, gardé dans l'app |
+| `FeteActivity.kt` | la fête en plein écran |
 | `MainActivity.kt`, `AjoutActivity.kt` | l'écran principal et la saisie d'un anniversaire |
 | `Ecran.kt` | mise en page commune aux écrans |
 
