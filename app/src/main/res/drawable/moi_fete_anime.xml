@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produit par outils/export-fete.mjs : ne pas modifier à la main. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+<aapt:attr name="android:drawable"><vector android:width="395dp" android:height="348dp" android:viewportWidth="395" android:viewportHeight="348">
+<group android:translateX="50" android:translateY="90">
+<group android:name="g0" android:translateX="-50" android:translateY="-90">
+<group android:name="g1" android:translateX="0" android:translateY="0">
+<group android:name="g2" android:translateX="33.56" android:translateY="88.57">
+<group android:name="g3" android:rotation="311.19">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g4" android:translateX="33.56" android:translateY="-259.43">
+<group android:name="g5" android:rotation="311.19">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g6" android:translateX="274.9" android:translateY="298.04">
+<group android:name="g7" android:rotation="262.36">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g8" android:translateX="274.9" android:translateY="-49.96">
+<group android:name="g9" android:rotation="262.36">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g10" android:translateX="274.85" android:translateY="92.93">
+<group android:name="g11" android:rotation="213.52">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g12" android:translateX="274.85" android:translateY="-255.07">
+<group android:name="g13" android:rotation="213.52">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g14" android:translateX="91.88" android:translateY="126.39">
+<group android:name="g15" android:rotation="164.64">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g16" android:translateX="91.88" android:translateY="-221.61">
+<group android:name="g17" android:rotation="164.64">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g18" android:translateX="56.59" android:translateY="63.96">
+<group android:name="g19" android:rotation="115.72">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g20" android:translateX="56.59" android:translateY="-284.04">
+<group android:name="g21" android:rotation="115.72">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g22" android:translateX="286.13" android:translateY="2.77">
+<group android:name="g23" android:rotation="66.74">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g24" android:translateX="286.13" android:translateY="-345.23">
+<group android:name="g25" android:rotation="66.74">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+</group>
+</group>
+<group android:name="g26" android:translateX="-50" android:translateY="-90">
+<group android:name="g27" android:translateX="0" android:translateY="0">
+<group android:name="g28" android:translateX="111.28" android:translateY="282.15">
+<group android:name="g29" android:rotation="17.69">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g30" android:translateX="111.28" android:translateY="-65.85">
+<group android:name="g31" android:rotation="17.69">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g32" android:translateX="63.34" android:translateY="71.16">
+<group android:name="g33" android:rotation="328.57">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g34" android:translateX="63.34" android:translateY="-276.84">
+<group android:name="g35" android:rotation="328.57">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g36" android:translateX="30.54" android:translateY="9.19">
+<group android:name="g37" android:rotation="279.36">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g38" android:translateX="30.54" android:translateY="-338.81">
+<group android:name="g39" android:rotation="279.36">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g40" android:translateX="113.27" android:translateY="68.98">
+<group android:name="g41" android:rotation="230.05">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g42" android:translateX="113.27" android:translateY="-279.02">
+<group android:name="g43" android:rotation="230.05">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g44" android:translateX="290.79" android:translateY="235.39">
+<group android:name="g45" android:rotation="180.63">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g46" android:translateX="290.79" android:translateY="-112.61">
+<group android:name="g47" android:rotation="180.63">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g48" android:translateX="186.51" android:translateY="198.12">
+<group android:name="g49" android:rotation="131.09">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g50" android:translateX="186.51" android:translateY="-149.88">
+<group android:name="g51" android:rotation="131.09">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+</group>
+</group>
+<group android:name="g52" android:translateX="-50" android:translateY="-90">
+<group android:name="g53" android:translateX="0" android:translateY="0">
+<group android:name="g54" android:translateX="45.09" android:translateY="138.91">
+<group android:name="g55" android:rotation="81.42">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g56" android:translateX="45.09" android:translateY="-209.09">
+<group android:name="g57" android:rotation="81.42">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g58" android:translateX="205.25" android:translateY="88.83">
+<group android:name="g59" android:rotation="31.6">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g60" android:translateX="205.25" android:translateY="-259.17">
+<group android:name="g61" android:rotation="31.6">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#8A4DFF"/>
+</group>
+</group>
+<group android:name="g62" android:translateX="322.99" android:translateY="110.21">
+<group android:name="g63" android:rotation="341.63">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g64" android:translateX="322.99" android:translateY="-237.79">
+<group android:name="g65" android:rotation="341.63">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#2B1650"/>
+</group>
+</group>
+<group android:name="g66" android:translateX="271.55" android:translateY="79.48">
+<group android:name="g67" android:rotation="291.49">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g68" android:translateX="271.55" android:translateY="-268.52">
+<group android:name="g69" android:rotation="291.49">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFC800"/>
+</group>
+</group>
+<group android:name="g70" android:translateX="350.2" android:translateY="295.44">
+<group android:name="g71" android:rotation="241.18">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g72" android:translateX="350.2" android:translateY="-52.56">
+<group android:name="g73" android:rotation="241.18">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#FFFFFF"/>
+</group>
+</group>
+<group android:name="g74" android:translateX="116.75" android:translateY="227.49">
+<group android:name="g75" android:rotation="190.68">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+<group android:name="g76" android:translateX="116.75" android:translateY="-120.51">
+<group android:name="g77" android:rotation="190.68">
+<path android:pathData="M-4 -4.5h8a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z" android:fillColor="#5CE0C4"/>
+</group>
+</group>
+</group>
+</group>
+<group android:name="g78" android:rotation="0" android:pivotX="150" android:pivotY="260">
+<group android:name="g79" android:rotation="-8" android:pivotX="60" android:pivotY="226">
+<path android:pathData="M60 226Q14 214 12 164" android:strokeColor="#6428DC" android:strokeWidth="40" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<group android:name="g80" android:rotation="8" android:pivotX="240" android:pivotY="226">
+<path android:pathData="M240 226Q292 210 288 156" android:strokeColor="#6428DC" android:strokeWidth="40" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<path android:pathData="M56 126V108Q56 94 72 94H228Q244 94 244 108V126z" android:fillColor="#2B1650"/>
+<group android:name="g81" android:translateX="0" android:translateY="-62">
+<path android:pathData="M54 126H246V250H54z" android:fillColor="#FFD9A0"/>
+<path android:pathData="M54 158H246V172H54z" android:fillColor="#FF8FB4"/>
+<path android:pathData="M50 124H250V146Q250 158 240 158T229 146Q229 141 222 141T214 148V158Q214 170 203 170T192 158V150Q192 142 184 142T176 150Q176 160 166 160T156 150Q156 142 148 142T140 150V164Q140 176 129 176T118 164V150Q118 142 110 142T102 150Q102 160 92 160T82 150Q82 142 75 142T68 150Q68 160 59 160T50 148z" android:fillColor="#FFFFFF"/>
+</group>
+<path android:pathData="M46 116H254L246 330H54z" android:fillColor="#8A4DFF"/>
+<path android:pathData="M201 116h30v214h-30z" android:fillColor="#FFC800"/>
+<path android:pathData="M44 220a16 10 0 1 0 32 0a16 10 0 1 0 -32 0z" android:fillColor="#FF6F91"/>
+<path android:pathData="M170 220a14 10 0 1 0 28 0a14 10 0 1 0 -28 0z" android:fillColor="#FF6F91"/>
+<group android:name="g82" android:translateX="86" android:translateY="172">
+<group android:name="g83" android:scaleX="1" android:scaleY="1">
+<group android:name="g84" android:scaleX="-1" android:scaleY="1">
+<path android:pathData="M-22 13V2Q-22-13-8-13H8Q22-13 22 2V13" android:strokeColor="#2B1650" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+</group>
+</group>
+<group android:name="g85" android:translateX="162" android:translateY="172">
+<group android:name="g86" android:scaleX="1" android:scaleY="1">
+<group android:name="g87" android:scaleX="1" android:scaleY="1">
+<path android:pathData="M-22 13V2Q-22-13-8-13H8Q22-13 22 2V13" android:strokeColor="#2B1650" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+</group>
+</group>
+<path android:pathData="M98 215h52q2 38-26 38t-26-38z" android:fillColor="#2B1650"/>
+<path android:pathData="M107 243q17-15 34 0-6 10-17 10t-17-10z" android:fillColor="#FF6F91"/>
+<group android:name="g88" android:translateX="-2" android:translateY="-62">
+<group android:name="g89" android:rotation="-5" android:pivotX="150" android:pivotY="110">
+<path android:pathData="M50 44h8a4 4 0 0 1 4 4v42a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4v-42a4 4 0 0 1 4 -4z" android:fillColor="#5CE0C4"/>
+<path android:pathData="M49 60l10-6M49 76l10-6" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<group android:name="g90" android:translateX="54" android:translateY="41">
+<group android:name="g91" android:rotation="0">
+<group android:name="g92" android:scaleX="1" android:scaleY="1">
+<path android:pathData="M0-32C14-14 13 2 0 2-13 2-14-14 0-32z" android:fillColor="#FF9D00"/>
+<path android:pathData="M0-17C7-8 6 0 0 0-6 0-7-8 0-17z" android:fillColor="#FFF3B0"/>
+</group>
+</group>
+</group>
+<path android:pathData="M86 34h8a4 4 0 0 1 4 4v52a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4v-52a4 4 0 0 1 4 -4z" android:fillColor="#FFFFFF"/>
+<path android:pathData="M85 50l10-6M85 66l10-6" android:strokeColor="#FF8FB4" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<group android:name="g93" android:translateX="90" android:translateY="31">
+<group android:name="g94" android:rotation="0">
+<group android:name="g95" android:scaleX="1" android:scaleY="1">
+<path android:pathData="M0-32C14-14 13 2 0 2-13 2-14-14 0-32z" android:fillColor="#FF9D00"/>
+<path android:pathData="M0-17C7-8 6 0 0 0-6 0-7-8 0-17z" android:fillColor="#FFF3B0"/>
+</group>
+</group>
+</group>
+<path android:pathData="M122 44h8a4 4 0 0 1 4 4v42a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4v-42a4 4 0 0 1 4 -4z" android:fillColor="#5CE0C4"/>
+<path android:pathData="M121 60l10-6M121 76l10-6" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<group android:name="g96" android:translateX="126" android:translateY="41">
+<group android:name="g97" android:rotation="0">
+<group android:name="g98" android:scaleX="1" android:scaleY="1">
+<path android:pathData="M0-32C14-14 13 2 0 2-13 2-14-14 0-32z" android:fillColor="#FF9D00"/>
+<path android:pathData="M0-17C7-8 6 0 0 0-6 0-7-8 0-17z" android:fillColor="#FFF3B0"/>
+</group>
+</group>
+</group>
+<path android:pathData="M48 84h204a18 18 0 0 1 18 18v14a18 18 0 0 1 -18 18h-204a18 18 0 0 1 -18 -18v-14a18 18 0 0 1 18 -18z" android:fillColor="#AB80FF"/>
+<path android:pathData="M201 84h30v50h-30z" android:fillColor="#FFC800"/>
+<group android:name="g99" android:translateX="216" android:translateY="86">
+<group android:name="g100" android:scaleX="-1" android:scaleY="1">
+<group android:name="g101" android:rotation="0">
+<path android:pathData="M0 6C2-34 40-74 74-56 98-42 90 10 60 16 34 20 12 14 0 6z" android:fillColor="#FFC800"/>
+<path android:pathData="M26-8C36-32 56-42 66-32 74-18 66 0 52 2 40 4 32 0 26-8z" android:fillColor="#FF9D00"/>
+</group>
+</group>
+<group android:name="g102" android:scaleX="1" android:scaleY="1">
+<group android:name="g103" android:rotation="0">
+<path android:pathData="M0 6C2-34 40-74 74-56 98-42 90 10 60 16 34 20 12 14 0 6z" android:fillColor="#FFC800"/>
+<path android:pathData="M26-8C36-32 56-42 66-32 74-18 66 0 52 2 40 4 32 0 26-8z" android:fillColor="#FF9D00"/>
+</group>
+</group>
+<path android:pathData="M-5 -14h10a14 14 0 0 1 14 14v4a14 14 0 0 1 -14 14h-10a14 14 0 0 1 -14 -14v-4a14 14 0 0 1 14 -14z" android:fillColor="#FF9D00"/>
+</group>
+</group>
+</group>
+</group>
+</group></vector></aapt:attr>
+<target android:name="g1"><aapt:attr name="android:animation"><objectAnimator android:duration="3400" android:repeatCount="infinite" android:repeatMode="restart" android:propertyName="translateY" android:valueFrom="0" android:valueTo="348" android:valueType="floatType"><aapt:attr name="android:interpolator"><linearInterpolator/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g27"><aapt:attr name="android:animation"><objectAnimator android:duration="4100" android:repeatCount="infinite" android:repeatMode="restart" android:propertyName="translateY" android:valueFrom="0" android:valueTo="348" android:valueType="floatType"><aapt:attr name="android:interpolator"><linearInterpolator/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g53"><aapt:attr name="android:animation"><objectAnimator android:duration="4900" android:repeatCount="infinite" android:repeatMode="restart" android:propertyName="translateY" android:valueFrom="0" android:valueTo="348" android:valueType="floatType"><aapt:attr name="android:interpolator"><linearInterpolator/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g78"><aapt:attr name="android:animation"><objectAnimator android:duration="680" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-3.5" android:valueTo="3.5" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g79"><aapt:attr name="android:animation"><objectAnimator android:duration="680" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-22" android:valueTo="6" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g80"><aapt:attr name="android:animation"><objectAnimator android:duration="680" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-6" android:valueTo="22" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g81"><aapt:attr name="android:animation"><objectAnimator android:duration="340" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="translateY" android:valueFrom="-71" android:valueTo="-62" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.47" android:controlY1="0" android:controlX2="0.745" android:controlY2="0.715"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g88"><aapt:attr name="android:animation"><objectAnimator android:duration="340" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="translateY" android:valueFrom="-71" android:valueTo="-62" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.47" android:controlY1="0" android:controlX2="0.745" android:controlY2="0.715"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g89"><aapt:attr name="android:animation"><objectAnimator android:duration="680" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-9" android:valueTo="-1" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g91"><aapt:attr name="android:animation"><objectAnimator android:duration="230" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-8" android:valueTo="8" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g92"><aapt:attr name="android:animation"><objectAnimator android:duration="190" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="scaleY" android:valueFrom="0.9" android:valueTo="1.1" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g94"><aapt:attr name="android:animation"><objectAnimator android:duration="280" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-8" android:valueTo="8" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g95"><aapt:attr name="android:animation"><objectAnimator android:duration="190" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="scaleY" android:valueFrom="0.9" android:valueTo="1.1" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g97"><aapt:attr name="android:animation"><objectAnimator android:duration="330" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="rotation" android:valueFrom="-8" android:valueTo="8" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+<target android:name="g98"><aapt:attr name="android:animation"><objectAnimator android:duration="190" android:repeatCount="infinite" android:repeatMode="reverse" android:propertyName="scaleY" android:valueFrom="0.9" android:valueTo="1.1" android:valueType="floatType"><aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.37" android:controlY1="0" android:controlX2="0.63" android:controlY2="1"/></aapt:attr></objectAnimator></aapt:attr></target>
+</animated-vector>

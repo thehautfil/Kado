@@ -72,10 +72,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     /** Le texte sous le titre, une information par ligne pour l'anniversaire de l'utilisateur. */
     val details get() = contenu.long
 
-    /** Images à faire tourner par-dessus le dessin, si Kado est animé. */
-    val animation: List<Int> = (etat as? Etat.Moi)?.let { if (it.fete) FETE else SECRET }.orEmpty()
-
-    /** Avec [anime], Kado n'est pas dessiné quand [animation] prend sa place, dans [cadre]. */
+    /** Avec [anime], Kado n'est pas dessiné quand le widget anime le sien à sa place, dans [cadre]. */
     fun image(l: Float, h: Float, densite: Float, anime: Boolean = false): Bitmap {
         val b = Bitmap.createBitmap((l * densite).toInt().coerceAtLeast(1), (h * densite).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         Canvas(b).apply {
@@ -160,7 +157,7 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         val u = place.width() / 395
         if (moi.fete) rayons(place.left + 200 * u, place.bottom - 100 * u, l + h, 0f)
         if (!anime) {
-            val b = BitmapFactory.decodeResource(c.resources, animation[0], BitmapFactory.Options().apply { inScaled = false })
+            val b = BitmapFactory.decodeResource(c.resources, if (moi.fete) R.drawable.moi_fete else R.drawable.moi_secret, BitmapFactory.Options().apply { inScaled = false })
             drawBitmap(b, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         }
         val gauche = if (petit) 15f else 20f
@@ -328,14 +325,6 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         val ENCRE = 0xFF2B1650.toInt()
         const val FOND_SECRET = 0xFFFFC7A8.toInt()
         const val FOND_FETE = 0xFFFF6F86.toInt()
-        private val FETE = listOf(
-            R.drawable.moi_fete_0, R.drawable.moi_fete_1, R.drawable.moi_fete_2, R.drawable.moi_fete_3,
-            R.drawable.moi_fete_4, R.drawable.moi_fete_5, R.drawable.moi_fete_6, R.drawable.moi_fete_7,
-        )
-        private val SECRET = listOf(
-            R.drawable.moi_secret_0, R.drawable.moi_secret_1, R.drawable.moi_secret_2, R.drawable.moi_secret_3,
-            R.drawable.moi_secret_4, R.drawable.moi_secret_5, R.drawable.moi_secret_6, R.drawable.moi_secret_7,
-        )
 
         /** Rayons plats autour d'un point, tournés de [angle] degrés. */
         fun Canvas.rayons(x: Float, y: Float, longueur: Float, angle: Float) {

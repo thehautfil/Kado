@@ -15,7 +15,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
-import android.provider.Settings
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -62,7 +61,6 @@ private fun BroadcastReceiver.enFond(action: () -> Unit) {
 
 object Widgets {
     private const val PAGES = "pages"
-    private val IMAGES = listOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4, R.id.k5, R.id.k6, R.id.k7)
     val TOUS = listOf(
         PetitWidget::class.java to SizeF(160f, 160f),
         LargeWidget::class.java to SizeF(340f, 160f),
@@ -107,12 +105,12 @@ object Widgets {
         val surface = tailles.sumOf { it.width.toDouble() * it.height }
         val densite = minOf(ecran.density, sqrt(ecran.widthPixels.toDouble() * ecran.heightPixels / surface).toFloat())
         return RemoteViews(tailles.associateWith { t ->
-            val anime = dessin.animation.isNotEmpty()
+            val anime = etat is Etat.Moi
             RemoteViews(c.packageName, if (anime) R.layout.widget_moi else R.layout.widget).apply {
                 val image = if (anime || face == 0) R.id.image else R.id.image2
                 setImageViewBitmap(image, dessin.image(t.width, t.height, densite, anime))
                 setContentDescription(image, dessin.description)
-                if (anime) animer(c, dessin, etat, t) else setDisplayedChild(R.id.pages, face)
+                if (etat is Etat.Moi) animer(dessin, etat, t) else setDisplayedChild(R.id.pages, face)
                 setViewVisibility(R.id.fleche, if (idFleche == null) View.GONE else View.VISIBLE)
                 if (idFleche != null) {
                     setViewLayoutMargin(R.id.fleche, RemoteViews.MARGIN_BOTTOM, dessin.basFleche(t.width, t.height), TypedValue.COMPLEX_UNIT_DIP)
@@ -124,17 +122,16 @@ object Widgets {
         })
     }
 
-    /** Kado tourne en boucle sur huit images ; il reste immobile si les animations sont coupées dans les réglages. */
-    private fun RemoteViews.animer(c: Context, dessin: Dessin, etat: Etat, t: SizeF) {
+    /** Place Kado, qui s'anime tout seul ; Android le garde immobile si les animations sont coupées dans les réglages. */
+    private fun RemoteViews.animer(dessin: Dessin, etat: Etat.Moi, t: SizeF) {
         val place = dessin.cadre(t.width, t.height)
         val dp = TypedValue.COMPLEX_UNIT_DIP
         setViewLayoutWidth(R.id.animation, place.width(), dp)
         setViewLayoutHeight(R.id.animation, place.height(), dp)
         setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_RIGHT, t.width - place.right, dp)
         setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_BOTTOM, t.height - place.bottom, dp)
-        dessin.animation.zip(IMAGES).forEach { (dessinee, vue) -> setImageViewResource(vue, dessinee) }
-        val calme = Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-        setInt(R.id.animation, "setFlipInterval", if (calme) Int.MAX_VALUE else if ((etat as Etat.Moi).fete) 170 else 340)
+        setViewVisibility(if (etat.fete) R.id.fete else R.id.secret, View.VISIBLE)
+        setViewVisibility(if (etat.fete) R.id.secret else R.id.fete, View.GONE)
     }
 
     /** Tous les lanceurs n'annoncent pas les tailles exactes ; à défaut, on les déduit des bornes portrait et paysage. */
