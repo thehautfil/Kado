@@ -150,12 +150,12 @@ object Widgets {
 
     /**
      * Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app.
-     * Le jour de son propre anniversaire, l'utilisateur ouvre sa fête.
+     * Le jour de son propre anniversaire, l'utilisateur ouvre sa fête, puis l'app une fois qu'il l'a vue.
      */
     private fun clic(c: Context, etat: Etat, liste: Boolean): PendingIntent {
         val fiche = (etat as? Etat.Pret)?.planning?.takeIf { !liste && it.jours <= 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
         val intent = if (fiche != null) Intent(Intent.ACTION_VIEW, Uri.parse(fiche)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        else Intent(c, if (etat is Etat.Moi && etat.fete) FeteActivity::class.java else MainActivity::class.java)
+        else Intent(c, if (etat is Etat.Moi && etat.fete && !Moi.feteVue(c)) FeteActivity::class.java else MainActivity::class.java)
         return PendingIntent.getActivity(c, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

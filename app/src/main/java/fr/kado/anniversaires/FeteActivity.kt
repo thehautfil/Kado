@@ -12,9 +12,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.widget.FrameLayout
+import android.widget.ImageButton
 import fr.kado.anniversaires.Dessin.Companion.rayons
 import kotlin.math.PI
 import kotlin.math.abs
@@ -37,7 +40,30 @@ class FeteActivity : Activity() {
             window.navigationBarColor = 0
         }
         val vue = FeteView(this)
-        setContentView(vue)
+        vue.surOuverture = {
+            if (!Moi.feteVue(this)) {
+                Moi.noterFete(this)
+                thread { Widgets.rafraichir(applicationContext) }
+            }
+        }
+        vue.surSortie = ::ouvrirApp
+        val croix = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_fermer)
+            background = null
+            contentDescription = getString(R.string.fermer_fete)
+            setOnClickListener { ouvrirApp() }
+            setOnApplyWindowInsetsListener { v, i ->
+                val bords = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                v.translationY = bords.top.toFloat()
+                v.translationX = -bords.right.toFloat()
+                i
+            }
+        }
+        val taille = (56 * resources.displayMetrics.density).toInt()
+        setContentView(FrameLayout(this).apply {
+            addView(vue)
+            addView(croix, FrameLayout.LayoutParams(taille, taille, Gravity.TOP or Gravity.END))
+        })
         window.isNavigationBarContrastEnforced = false // après setContentView, qui relit le thème
         val clair = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         window.insetsController?.setSystemBarsAppearance(clair, clair)
@@ -46,10 +72,16 @@ class FeteActivity : Activity() {
             // Le widget peut dater de la veille : sans fête aujourd'hui, l'app s'ouvre normalement.
             runOnUiThread { when {
                 isDestroyed -> Unit
-                moi == null -> { startActivity(Intent(this, MainActivity::class.java)); finish() }
+                moi == null -> ouvrirApp()
                 else -> vue.texte = Dessin(this, moi).details
             } }
         }
+    }
+
+    /** Venue du widget, la fête n'a pas l'app derrière elle : il faut l'ouvrir. */
+    private fun ouvrirApp() {
+        if (isTaskRoot) startActivity(Intent(this, MainActivity::class.java))
+        finish()
     }
 }
 
@@ -86,17 +118,25 @@ class FeteView(c: Context) : View(c) {
     private var ouvert = 0L
     private var haut = 0
 
+    /** Premier appui : la boîte s'ouvre ; le suivant quitte la fête. */
+    var surOuverture = {}
+    var surSortie = {}
+
     /** L'âge et les proches nés le même jour. */
     var texte = ""
         set(v) { field = v; decrire(); invalidate() }
 
     init {
         decrire()
-        setOnClickListener { ouvert = SystemClock.uptimeMillis(); decrire(); invalidate() }
+        setOnClickListener {
+            val present = SystemClock.uptimeMillis()
+            if (ouvert == 0L) { ouvert = present; decrire(); invalidate(); surOuverture() }
+            else if (present - ouvert > 2000) surSortie() // un double appui ne doit pas sauter la fête
+        }
         setOnApplyWindowInsetsListener { _, i ->
             haut = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).top
             invalidate()
-            WindowInsets.CONSUMED
+            i
         }
     }
 

@@ -142,4 +142,5 @@
     <string name="oh_oh">Uh-oh…</string>
     <string name="bon_anniversaire">Happy\nbirthday!</string>
     <string name="et_aussi">Also %s</string>
+    <string name="fermer_fete">Close the party and open Kado</string>
 </resources>
