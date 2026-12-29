@@ -96,7 +96,8 @@ object Widgets {
         m.updateAppWidget(id, vue)
         prefs.edit().putInt("$id", tour).apply()
         val retour = PendingIntent.getBroadcast(c, 2, Intent(c, ReveilReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        c.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, System.currentTimeMillis() + 5 * 60_000, retour)
+        // « AllowWhileIdle » : sinon, l'économie d'énergie bloque ce retour tant qu'elle est active.
+        c.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC, System.currentTimeMillis() + 5 * 60_000, retour)
     }
 
     /** [face] : laquelle des deux images superposées reçoit le dessin ; en changer déclenche le glissement. */
@@ -147,7 +148,10 @@ object Widgets {
     private fun programmer(c: Context) {
         val minuit = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1_000
         val reveil = PendingIntent.getBroadcast(c, 1, Intent(c, ReveilReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        c.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, minuit, reveil)
+        val alarmes = c.getSystemService(AlarmManager::class.java)
+        // Une alarme ordinaire peut avoir une heure de retard : le widget afficherait encore la veille.
+        if (alarmes.canScheduleExactAlarms()) alarmes.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, minuit, reveil)
+        else alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, minuit, reveil)
         if (Contacts.autorise(c)) {
             c.getSystemService(JobScheduler::class.java).schedule(
                 JobInfo.Builder(1, ComponentName(c, ContactsJob::class.java))

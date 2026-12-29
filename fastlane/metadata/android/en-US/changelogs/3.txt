@@ -1,0 +1,2 @@
+* The widget moves to the new day at midnight, even while the phone sleeps
+* After you tap the arrow, the widget returns to the next birthday even in battery saver mode

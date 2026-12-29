@@ -3,6 +3,9 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Pour changer le widget à minuit pile ; Android 12 utilise l'ancienne permission. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <!-- Pour savoir quels comptes (DAVx⁵, Google…) synchronisent les contacts dans les deux sens. -->
     <queries>

@@ -1,0 +1,2 @@
+* Le widget change de jour à minuit, même quand le téléphone est en veille
+* Après un appui sur la flèche, le widget revient au prochain anniversaire même en économie d’énergie

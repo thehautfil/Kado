@@ -7,8 +7,8 @@ android {
         applicationId = "fr.kado.anniversaires"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.2.1"
     }
     // La version d'essai s'installe à côté de la vraie, signée avec une autre clé.
     buildTypes { debug { applicationIdSuffix = ".essai" } }
