@@ -62,9 +62,9 @@ private fun BroadcastReceiver.enFond(action: () -> Unit) {
 object Widgets {
     private const val PAGES = "pages"
     val TOUS = listOf(
-        PetitWidget::class.java to SizeF(160f, 160f),
-        LargeWidget::class.java to SizeF(340f, 160f),
-        GrandWidget::class.java to SizeF(340f, 340f),
+        PetitWidget::class.java to SizeF(160f, 190f),
+        LargeWidget::class.java to SizeF(340f, 200f),
+        GrandWidget::class.java to SizeF(340f, 440f),
     )
 
     @Synchronized
@@ -98,22 +98,22 @@ object Widgets {
         c.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC, System.currentTimeMillis() + 5 * 60_000, retour)
     }
 
-    /** [face] : laquelle des deux images superposées reçoit le dessin ; en changer déclenche le glissement. */
+    /** [face] : laquelle des deux faces superposées reçoit le dessin ; en changer déclenche le glissement. */
     fun vue(c: Context, dessin: Dessin, etat: Etat, tailles: List<SizeF>, idFleche: Int? = null, face: Int = 0): RemoteViews {
-        // Android refuse un widget dont les images dépassent 1,5 fois l'écran : on reste sous une fois.
+        // Android refuse un widget dont les images dépassent 1,5 fois l'écran. Deux couches se superposent au plus.
         val ecran = c.resources.displayMetrics
-        val surface = tailles.sumOf { it.width.toDouble() * it.height }
-        val densite = minOf(ecran.density, sqrt(ecran.widthPixels.toDouble() * ecran.heightPixels / surface).toFloat())
+        val surface = tailles.sumOf { it.width.toDouble() * it.height * (if (dessin.estGrand(it.width, it.height)) 1.54 else 2.0) }
+        val densite = minOf(ecran.density, sqrt(1.4 * ecran.widthPixels * ecran.heightPixels / surface).toFloat())
         return RemoteViews(tailles.associateWith { t ->
-            val anime = etat is Etat.Moi
-            RemoteViews(c.packageName, if (anime) R.layout.widget_moi else R.layout.widget).apply {
-                val image = if (anime || face == 0) R.id.image else R.id.image2
-                setImageViewBitmap(image, dessin.image(t.width, t.height, densite, anime))
-                setContentDescription(image, dessin.description)
-                if (etat is Etat.Moi) animer(dessin, etat, t) else setDisplayedChild(R.id.pages, face)
+            RemoteViews(c.packageName, R.layout.widget).apply {
+                val cadre = if (face == 0) R.id.face1 else R.id.face2
+                removeAllViews(cadre)
+                addView(cadre, face(c, dessin, etat, t, densite))
+                setDisplayedChild(R.id.pages, face)
+                setContentDescription(android.R.id.background, dessin.description)
                 setViewVisibility(R.id.fleche, if (idFleche == null) View.GONE else View.VISIBLE)
+                setViewVisibility(R.id.cale, if (dessin.estGrand(t.width, t.height)) View.VISIBLE else View.GONE)
                 if (idFleche != null) {
-                    setViewLayoutMargin(R.id.fleche, RemoteViews.MARGIN_BOTTOM, dessin.basFleche(t.width, t.height), TypedValue.COMPLEX_UNIT_DIP)
                     val clic = Intent(c, FlecheReceiver::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, idFleche)
                     setOnClickPendingIntent(R.id.fleche, PendingIntent.getBroadcast(c, idFleche, clic, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 }
@@ -122,16 +122,25 @@ object Widgets {
         })
     }
 
-    /** Place Kado, qui s'anime tout seul ; Android le garde immobile si les animations sont coupées dans les réglages. */
-    private fun RemoteViews.animer(dessin: Dessin, etat: Etat.Moi, t: SizeF) {
+    private fun face(c: Context, dessin: Dessin, etat: Etat, t: SizeF, densite: Float) = RemoteViews(c.packageName, R.layout.widget_face).apply {
+        fun couche(quoi: Dessin.Couche, nette: Float = densite) = dessin.couche(quoi, t.width, t.height, nette)
+        setImageViewBitmap(R.id.fond, couche(Dessin.Couche.FOND, .25f).takeIf { etat !is Etat.Moi } ?: couche(Dessin.Couche.FOND, 1f))
+        setImageViewBitmap(R.id.texte, couche(Dessin.Couche.TEXTE))
+        if (etat is Etat.Moi) addView(R.id.place, anime(c, dessin, etat, t))
+        else setImageViewBitmap(R.id.kado, couche(Dessin.Couche.KADO))
+        if (dessin.estGrand(t.width, t.height)) {
+            setViewVisibility(R.id.feuille, View.VISIBLE)
+            setImageViewBitmap(R.id.liste, couche(Dessin.Couche.LISTE))
+        }
+    }
+
+    /** Kado, qui s'anime tout seul ; Android le garde immobile si les animations sont coupées dans les réglages. */
+    private fun anime(c: Context, dessin: Dessin, etat: Etat.Moi, t: SizeF) = RemoteViews(c.packageName, if (etat.fete) R.layout.widget_fete else R.layout.widget_secret).apply {
         val place = dessin.cadre(t.width, t.height)
         val dp = TypedValue.COMPLEX_UNIT_DIP
         setViewLayoutWidth(R.id.animation, place.width(), dp)
         setViewLayoutHeight(R.id.animation, place.height(), dp)
         setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_RIGHT, t.width - place.right, dp)
-        setViewLayoutMargin(R.id.animation, RemoteViews.MARGIN_BOTTOM, t.height - place.bottom, dp)
-        setViewVisibility(if (etat.fete) R.id.fete else R.id.secret, View.VISIBLE)
-        setViewVisibility(if (etat.fete) R.id.secret else R.id.fete, View.GONE)
     }
 
     /** Tous les lanceurs n'annoncent pas les tailles exactes ; à défaut, on les déduit des bornes portrait et paysage. */
@@ -149,11 +158,12 @@ object Widgets {
     }
 
     /**
-     * Le jour J et le lendemain, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app.
+     * Le jour J, toucher Kado ouvre la fiche de la personne, sauf si le widget en montre plusieurs ; sinon, l'app.
+     * Le lendemain, c'est aussi l'app : on peut y dire qu'on l'a déjà souhaité.
      * Le jour de son propre anniversaire, l'utilisateur ouvre sa fête, puis l'app une fois qu'il l'a vue.
      */
     private fun clic(c: Context, etat: Etat, liste: Boolean): PendingIntent {
-        val fiche = (etat as? Etat.Pret)?.planning?.takeIf { !liste && it.jours <= 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
+        val fiche = (etat as? Etat.Pret)?.planning?.takeIf { !liste && it.jours == 0 && it.vedettes.size == 1 }?.vedettes?.first()?.personne?.contact
         val intent = if (fiche != null) Intent(Intent.ACTION_VIEW, Uri.parse(fiche)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         else Intent(c, if (etat is Etat.Moi && etat.fete && !Moi.feteVue(c)) FeteActivity::class.java else MainActivity::class.java)
         return PendingIntent.getActivity(c, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

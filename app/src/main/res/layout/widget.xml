@@ -11,29 +11,42 @@
         android:layout_height="match_parent"
         android:inAnimation="@anim/entre"
         android:outAnimation="@anim/sort">
-        <ImageView
-            android:id="@+id/image"
+        <FrameLayout
+            android:id="@+id/face1"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/app_name"
-            android:scaleType="fitXY" />
-        <ImageView
-            android:id="@+id/image2"
+            android:layout_height="match_parent" />
+        <FrameLayout
+            android:id="@+id/face2"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/app_name"
-            android:scaleType="fitXY" />
+            android:layout_height="match_parent" />
     </ViewFlipper>
-    <ImageView
-        android:id="@+id/fleche"
-        android:layout_width="56dp"
-        android:layout_height="52dp"
-        android:layout_gravity="bottom|start"
-        android:contentDescription="@string/suivant"
-        android:paddingStart="14dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="6dp"
-        android:paddingBottom="10dp"
-        android:src="@drawable/fleche"
-        android:visibility="gone" />
+    <!-- La flèche reste dans la partie colorée, au-dessus de la liste du grand widget. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="54">
+            <ImageView
+                android:id="@+id/fleche"
+                android:layout_width="56dp"
+                android:layout_height="52dp"
+                android:layout_gravity="bottom|start"
+                android:contentDescription="@string/suivant"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="10dp"
+                android:src="@drawable/fleche"
+                android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/cale"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="46"
+            android:visibility="gone" />
+    </LinearLayout>
 </FrameLayout>

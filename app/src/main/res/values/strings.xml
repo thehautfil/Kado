@@ -143,4 +143,8 @@
     <string name="bon_anniversaire">Happy\nbirthday!</string>
     <string name="et_aussi">Also %s</string>
     <string name="fermer_fete">Close the party and open Kado</string>
+    <string name="souhait_titre">Already wished?</string>
+    <string name="souhait_jour">%s, today</string>
+    <string name="souhait_hier">%s, yesterday</string>
+    <string name="souhait_fiche">Open their contact card</string>
 </resources>

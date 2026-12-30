@@ -132,4 +132,27 @@ class AnniversairesTest {
         assertEquals(null, Anniversaires.placeDeMoi(pages("--05-13"), 2))
         assertEquals(null, Anniversaires.placeDeMoi(pages("--05-13"), 364))
     }
+
+    @Test fun `un anniversaire deja souhaite ne rend plus Kado triste`() {
+        val jour = LocalDate.of(2026, 5, 13)
+        fun p(nom: String, date: String) = Personne(nom, Anniversaires.lire(date)!!)
+        val marco = p("Marco", "--05-12")
+        val ada = p("Ada", "1990-05-12")
+        val jeanne = p("Jeanne", "--06-01")
+        val tous = listOf(marco, ada, jeanne)
+        val hier = jour.minusDays(1)
+        assertEquals(Humeur.TRISTE, Anniversaires.planning(tous, jour)!!.humeur)
+        val un = setOf(Anniversaires.cleSouhait(marco, hier))
+        assertEquals(listOf(ada), Anniversaires.planning(tous, jour, un)!!.vedettes.map { it.personne })
+        val deux = un + Anniversaires.cleSouhait(ada, hier)
+        assertEquals(listOf(jeanne), Anniversaires.planning(tous, jour, deux)!!.vedettes.map { it.personne })
+        // Le souhait de l'an dernier ne compte plus.
+        assertEquals(Humeur.TRISTE, Anniversaires.planning(listOf(marco), jour, setOf(Anniversaires.cleSouhait(marco, hier.minusYears(1))))!!.humeur)
+    }
+
+    @Test fun `le 29 fevrier se souhaite le 28 les annees non bissextiles`() {
+        val p = Personne("Zoé", Anniversaires.lire("--02-29")!!)
+        assertEquals(listOf(p), Anniversaires.fetes(listOf(p), LocalDate.of(2027, 2, 28)))
+        assertEquals(emptyList<Personne>(), Anniversaires.fetes(listOf(p), LocalDate.of(2028, 2, 28)))
+    }
 }

@@ -141,4 +141,8 @@
     <string name="bon_anniversaire">Bon\nanniversaire\u00a0!</string>
     <string name="et_aussi">Et aussi %s</string>
     <string name="fermer_fete">Fermer la fête et ouvrir Kado</string>
+    <string name="souhait_titre">Déjà souhaité ?</string>
+    <string name="souhait_jour">%s, aujourd’hui</string>
+    <string name="souhait_hier">%s, hier</string>
+    <string name="souhait_fiche">Ouvrir sa fiche</string>
 </resources>

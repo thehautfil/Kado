@@ -41,7 +41,7 @@ sealed interface Etat {
         /** Une page par anniversaire ; la première est celle qu'on affiche d'office. */
         fun pages(c: Context, personnes: List<Personne>?, jour: LocalDate = LocalDate.now()): List<Etat> {
             val moi = fr.kado.anniversaires.Moi
-            val pages = moi.ajouter(c, Anniversaires.pages(moi.sansMoi(c, personnes.orEmpty()), jour), jour)
+            val pages = moi.ajouter(c, Anniversaires.pages(moi.sansMoi(c, personnes.orEmpty()), jour, Souhaits.lire(c)), jour)
             return when {
                 personnes == null -> pages.filter { it is Moi && it.fete } + SansPermission
                 else -> pages.ifEmpty { listOf(Vide) }
@@ -72,62 +72,85 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
     /** Le texte sous le titre, une information par ligne pour l'anniversaire de l'utilisateur. */
     val details get() = contenu.long
 
-    /** Avec [anime], Kado n'est pas dessiné quand le widget anime le sien à sa place, dans [cadre]. */
-    fun image(l: Float, h: Float, densite: Float, anime: Boolean = false): Bitmap {
+    /**
+     * Le widget est découpé en couches que l'écran d'accueil place sans les déformer, même si ses cases n'ont pas
+     * exactement la taille annoncée : le fond remplit la place, le texte tient en haut à gauche, Kado en bas à droite.
+     */
+    enum class Couche { FOND, KADO, TEXTE, LISTE }
+
+    /** Le widget complet, d'un seul bloc. */
+    fun image(l: Float, h: Float, densite: Float) = dessiner(l, h, densite, Couche.entries.toSet())
+
+    /** Une seule couche ; la liste est recadrée sur la partie blanche, les autres sur la partie colorée. */
+    fun couche(quoi: Couche, l: Float, h: Float, densite: Float): Bitmap {
+        val haut = if (estGrand(l, h)) hautListe(h) else h
+        return if (quoi == Couche.LISTE) dessiner(l, h - haut, densite, setOf(quoi), l, h, haut) else dessiner(l, haut, densite, setOf(quoi), l, h)
+    }
+
+    private fun dessiner(l: Float, h: Float, densite: Float, quoi: Set<Couche>, entiereL: Float = l, entiereH: Float = h, depuis: Float = 0f): Bitmap {
         val b = Bitmap.createBitmap((l * densite).toInt().coerceAtLeast(1), (h * densite).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         Canvas(b).apply {
             scale(densite, densite)
-            drawColor(contenu.fond)
+            translate(0f, -depuis)
+            if (Couche.FOND in quoi) drawColor(contenu.fond)
             when {
-                etat is Etat.Moi -> moi(etat, l, h, anime)
-                estGrand(l, h) -> grand(l, h, etat.suite)
-                l >= 240 -> large(l, h)
-                else -> petit(l, h)
+                etat is Etat.Moi -> moi(etat, entiereL, entiereH, quoi)
+                estGrand(entiereL, entiereH) -> grand(entiereL, entiereH, etat.suite, quoi)
+                entiereL >= 240 -> large(entiereL, entiereH, quoi)
+                else -> petit(entiereL, entiereH, quoi)
             }
         }
         return b
     }
 
-    /** Écart entre le bas du widget et la flèche, qui reste dans la partie colorée. */
-    fun basFleche(l: Float, h: Float) = if (estGrand(l, h)) h - hautListe(h) else 0f
-
     /** Vrai quand la liste des anniversaires suivants est affichée. */
     fun estGrand(l: Float, h: Float) = l >= 240 && h >= 240 && etat.suite.isNotEmpty()
-    private fun hautListe(h: Float) = maxOf(h * .54f, h - 6 * 56f)
 
-    private fun Canvas.petit(l: Float, h: Float) {
+    /** Même partage que les poids de widget_face.xml. */
+    private fun hautListe(h: Float) = h * .54f
+
+    private fun Canvas.petit(l: Float, h: Float, quoi: Set<Couche>) {
         val u = minOf(l, h) * .0028f
-        kado(l + l * .12f - 300 * u, h, u)
+        if (Couche.KADO in quoi) kado(l + l * .12f - 300 * u, h, u)
+        if (Couche.TEXTE !in quoi) return
         var y = 12f
         y += titre(15f, y, l - 28, minOf(l, h) * .3f)
         texte(contenu.court, 15f, y, l - 30, 16f, 800, contenu.encre)
     }
 
-    private fun Canvas.large(l: Float, h: Float) {
+    private fun Canvas.large(l: Float, h: Float, quoi: Set<Couche>) {
         val u = minOf(h * .00405f, l * .00195f) * chapeau
         val x = l - 300 * u + 10
-        kado(x, h, u)
+        if (Couche.KADO in quoi) kado(x, h, u)
+        if (Couche.TEXTE !in quoi) return
         val large = x + bord * u - 24
         var y = 16f
-        y += titre(20f, y, x + 25 * u - 20, 50f)
-        y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
+        y += titre(20f, y, x + 25 * u - 20, if (fleche) (h - 84).coerceIn(28f, 50f) else 50f)
+        y += details(y, large, h)
         val place = ((h - y - 4 - (if (fleche) 50 else 12)) / 19).toInt()
         phrase(20f, y + 4, large, minOf(place, 3))
     }
 
-    private fun Canvas.grand(l: Float, h: Float, suite: List<Echeance>) {
+    private fun Canvas.grand(l: Float, h: Float, suite: List<Echeance>, quoi: Set<Couche>) {
         val haut = hautListe(h)
         val u = minOf(haut * .0040f, l * .0022f) * chapeau
         val x = l - 300 * u + 10
-        kado(x, haut + 1, u)
+        if (Couche.KADO in quoi) kado(x, haut + 1, u)
+        if (Couche.LISTE in quoi) liste(l, h, haut, suite)
+        if (Couche.TEXTE !in quoi) return
         val large = x + bord * u - 24
         var y = 18f
         y += titre(20f, y, x + 25 * u - 20, 50f)
-        y += texte(contenu.long, 20f, y, large, 16f, 800, contenu.encre, 2)
+        y += details(y, large, haut)
         val place = ((haut - y - 4 - (if (fleche) 50 else 6)) / 19).toInt()
         phrase(20f, y + 4, large, minOf(place, 3))
+    }
 
-        liste(l, h, haut, suite)
+    /** Le nom et la date ; sur un petit écran, une seule ligne, sinon la flèche la recouvrirait. */
+    private fun Canvas.details(y: Float, large: Float, bas: Float): Float {
+        val lignes = if (fleche && bas - y < 90) 1 else 2
+        val entier = mesure(contenu.long, large, 16f, 800, lignes).let { it.lineCount == 0 || it.getEllipsisCount(it.lineCount - 1) == 0 }
+        return texte(if (entier || lignes == 2) contenu.long else contenu.court, 20f, y, large, 16f, 800, contenu.encre, lignes)
     }
 
     private fun Canvas.liste(l: Float, h: Float, haut: Float, suite: List<Echeance>) {
@@ -151,15 +174,17 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
         return RectF(x - 50 * u, bas - 258 * u - 90 * u, x + 345 * u, bas)
     }
 
-    private fun Canvas.moi(moi: Etat.Moi, l: Float, h: Float, anime: Boolean) {
+    private fun Canvas.moi(moi: Etat.Moi, l: Float, h: Float, quoi: Set<Couche>) {
         val petit = l < 240
         val place = cadre(l, h)
         val u = place.width() / 395
-        if (moi.fete) rayons(place.left + 200 * u, place.bottom - 100 * u, l + h, 0f)
-        if (!anime) {
+        if (moi.fete && Couche.FOND in quoi) rayons(place.left + 200 * u, place.bottom - 100 * u, l + h, 0f)
+        if (Couche.KADO in quoi) {
             val b = BitmapFactory.decodeResource(c.resources, if (moi.fete) R.drawable.moi_fete else R.drawable.moi_secret, BitmapFactory.Options().apply { inScaled = false })
             drawBitmap(b, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         }
+        if (estGrand(l, h) && Couche.LISTE in quoi) liste(l, h, hautListe(h), moi.proches)
+        if (Couche.TEXTE !in quoi) return
         val gauche = if (petit) 15f else 20f
         val large = if (petit) l - 26 else place.left + (if (moi.fete) 92 else 60) * u - gauche
         var y = if (petit) 11f else 15f
@@ -169,7 +194,6 @@ class Dessin(private val c: Context, private val etat: Etat, private val jour: L
             val details = if (petit) contenu.court else contenu.long
             texte(details, gauche, y, large, 16f, 800, contenu.encre, 2)
         } else if (!petit) phrase(gauche, y, large, 3)
-        if (estGrand(l, h)) liste(l, h, hautListe(h), moi.proches)
     }
 
     private fun Canvas.ligne(e: Echeance, y: Float, pas: Float, l: Float, couleur: Int) {

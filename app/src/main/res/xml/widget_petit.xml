@@ -7,6 +7,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="110dp"
     android:previewImage="@drawable/apercu_petit"
+    android:previewLayout="@layout/apercu_petit"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"

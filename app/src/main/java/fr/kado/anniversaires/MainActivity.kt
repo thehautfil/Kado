@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewOutlineProvider
+import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
 import java.time.LocalDate
@@ -28,10 +30,14 @@ class MainActivity : Ecran() {
 
     override fun onResume() {
         super.onResume()
+        charger()
+    }
+
+    private fun charger() {
         thread {
             val lecture = if (Contacts.autorise(this)) Contacts.lire(this) else null
             val etats = Etat.pages(this, lecture?.personnes)
-            val planning = lecture?.let { Anniversaires.planning(Moi.sansMoi(this, it.personnes), LocalDate.now()) }
+            val planning = lecture?.let { Anniversaires.planning(Moi.sansMoi(this, it.personnes), LocalDate.now(), Souhaits.lire(this)) }
             runOnUiThread { if (!isDestroyed) afficher(etats.first(), planning, lecture) }
             Widgets.rafraichir(applicationContext)
         }
@@ -51,6 +57,7 @@ class MainActivity : Ecran() {
             if (etat == Etat.SansPermission) setOnClickListener { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 1) }
             if (etat is Etat.Moi && etat.fete) setOnClickListener { startActivity(Intent(context, FeteActivity::class.java)) }
         })
+        lecture?.let { souhaits(Moi.sansMoi(this, it.personnes)) }
         if (lecture == null) {
             page.addView(ligne(getString(R.string.permission_explication), 16f, 600, doux), marge(16))
             page.addView(bouton(getString(R.string.autoriser)) { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 1) }, marge(12))
@@ -85,6 +92,39 @@ class MainActivity : Ecran() {
         }
         section(R.string.humeurs)
         exemples().forEach { page.addView(apercu(it), marge(12)) }
+    }
+
+    /** Aujourd'hui et hier : dire qu'on a déjà souhaité un anniversaire évite un Kado triste le lendemain. */
+    private fun souhaits(personnes: List<Personne>) {
+        val jour = LocalDate.now()
+        val faits = Souhaits.lire(this)
+        val aCocher = listOf(jour.minusDays(1), jour).flatMap { d -> Anniversaires.fetes(personnes, d).map { it to d } }
+        if (aCocher.isEmpty()) return
+        page.addView(colonne().apply {
+            setPadding(dp(16), dp(14), dp(16), dp(10))
+            background = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setStroke(dp(2), doux) }
+            addView(ligne(getString(R.string.souhait_titre), 18f, 900, texte).apply { isAccessibilityHeading = true })
+            aCocher.forEach { (p, d) ->
+                val fait = Anniversaires.cleSouhait(p, d) in faits
+                addView(CheckBox(context).apply {
+                    text = getString(if (d == jour) R.string.souhait_jour else R.string.souhait_hier, p.nom)
+                    textSize = 16f
+                    typeface = Dessin.police(context, 700)
+                    setTextColor(texte)
+                    minHeight = dp(48)
+                    isChecked = fait
+                    setOnCheckedChangeListener { _, oui -> Souhaits.noter(context, p, d, oui); charger() }
+                })
+                if (!fait) p.contact?.let { uri ->
+                    addView(ligne(getString(R.string.souhait_fiche), 15f, 800, doux).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        minHeight = dp(48)
+                        setPadding(dp(32), 0, 0, 0)
+                        setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) } }
+                    })
+                }
+            }
+        }, marge(16))
     }
 
     private fun personne(e: Echeance) = LinearLayout(this).apply {

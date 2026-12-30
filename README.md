@@ -49,6 +49,7 @@ Names and comments are in French.
 | `Dessin.kt` | drawing the widgets, depending on their size |
 | `Widgets.kt` | the three widgets and their updates |
 | `Moi.kt` | the user's own birthday, kept in the app |
+| `Souhaits.kt` | birthdays already wished |
 | `FeteActivity.kt` | the full-screen party |
 | `MainActivity.kt`, `AjoutActivity.kt`, `ExportActivity.kt` | main screen, birthday form, export |
 | `Ecran.kt` | layout shared by the screens |

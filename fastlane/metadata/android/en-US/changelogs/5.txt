@@ -1,0 +1,2 @@
+* Tell Kado you already wished someone a happy birthday, and it won’t be sad the next day
+* Widgets are never stretched or squashed any more, whatever the screen size

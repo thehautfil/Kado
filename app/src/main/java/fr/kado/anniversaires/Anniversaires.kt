@@ -81,8 +81,8 @@ object Anniversaires {
     }
 
     /** Une page de widget par date à venir ; la première est celle qu'on affiche d'office. */
-    fun pages(personnes: List<Personne>, aujourdhui: LocalDate): List<Planning> {
-        val premiere = planning(personnes, aujourdhui) ?: return emptyList()
+    fun pages(personnes: List<Personne>, aujourdhui: LocalDate, souhaites: Set<String> = emptySet()): List<Planning> {
+        val premiere = planning(personnes, aujourdhui, souhaites) ?: return emptyList()
         val dates = premiere.suite.groupBy { it.jours }.toSortedMap()
         return listOf(premiere) + dates.map { (j, groupe) -> Planning(groupe, premiere.suite.filter { it.jours > j }) }
     }
@@ -115,8 +115,13 @@ object Anniversaires {
         return groupes.values.filter { it.second.isNotEmpty() }.associate { it }
     }
 
-    /** « Hier » ne passe devant que si rien n'est prévu aujourd'hui ni demain. */
-    fun planning(personnes: List<Personne>, aujourdhui: LocalDate): Planning? {
+    /** Ce qui retient qu'un anniversaire a été souhaité, sans dépendre de la fiche du contact. */
+    fun cleSouhait(p: Personne, date: LocalDate) = "$date|${p.nom.trim().lowercase()}"
+
+    fun fetes(personnes: List<Personne>, date: LocalDate) = personnes.filter { it.naissance.dansAnnee(date.year) == date }.sortedBy { it.nom }
+
+    /** « Hier » ne passe devant que si rien n'est prévu aujourd'hui ni demain, et si on ne l'a pas déjà souhaité. */
+    fun planning(personnes: List<Personne>, aujourdhui: LocalDate, souhaites: Set<String> = emptySet()): Planning? {
         if (personnes.isEmpty()) return null
         val aVenir = personnes.map {
             val date = it.naissance.prochaine(aujourdhui)
@@ -126,7 +131,7 @@ object Anniversaires {
         val proche = aVenir.first().jours
         if (proche >= 2) {
             val hier = aujourdhui.minusDays(1)
-            val rates = personnes.filter { it.naissance.dansAnnee(hier.year) == hier }.sortedBy { it.nom }
+            val rates = fetes(personnes, hier).filter { cleSouhait(it, hier) !in souhaites }
             if (rates.isNotEmpty()) return Planning(rates.map { Echeance(it, hier, -1) }, aVenir)
         }
         return Planning(aVenir.filter { it.jours == proche }, aVenir.filter { it.jours > proche })

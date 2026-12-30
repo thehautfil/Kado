@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Une ProgressBar est la seule vue de widget qui lance d'elle-même un dessin vectoriel animé. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr">
+    <ProgressBar
+        android:id="@+id/animation"
+        style="@android:style/Widget.ProgressBar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="bottom|right"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/moi_fete_anime"
+        android:indeterminateOnly="true"
+        android:maxWidth="2000dp"
+        android:maxHeight="2000dp" />
+</FrameLayout>
